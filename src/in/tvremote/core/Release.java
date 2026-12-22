@@ -5,7 +5,8 @@ public final class Release {
   static final String REPO="https://github.com/HimanshuBijalwan/phone-tv-remote/releases/";
   public interface Progress{void percent(int p);}
   /** The version behind "latest", for example 1.5. GitHub answers with a redirect to its tag. */
-  public static String latest()throws IOException{HttpURLConnection c=open(REPO+"latest");c.setInstanceFollowRedirects(false);c.setRequestMethod("HEAD");
+  public static String latest()throws IOException{HttpURLConnection c=open(REPO+"latest?t="+System.currentTimeMillis()); // GitHub can repeat an old answer for the plain address
+    c.setInstanceFollowRedirects(false);c.setRequestMethod("HEAD");
     try{c.getResponseCode();String v=version(c.getHeaderField("Location"));if(v==null)throw new IOException("no release");return v;}finally{c.disconnect();}}
   static String version(String url){if(url==null)return null;Matcher m=Pattern.compile("/releases/tag/v(\\d{1,4}(\\.\\d{1,4}){1,3})$").matcher(url);return m.find()?m.group(1):null;}
   public static boolean newer(String a,String b){String[] x=a.split("\\."),y=b.split("\\.");for(int i=0;i<Math.max(x.length,y.length);i++){int p=i<x.length?Integer.parseInt(x[i]):0,q=i<y.length?Integer.parseInt(y[i]):0;if(p!=q)return p>q;}return false;}
