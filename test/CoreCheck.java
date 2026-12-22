@@ -9,6 +9,8 @@ public class CoreCheck {
     eq("Hindi text","28aa0125080310091a1f0801121b080910091a15e0a4a8e0a4aee0a4b8e0a58de0a4a4e0a587207476",hex(Tv.textMsg("नमस्ते tv",3,9).framed()));
     eq("frame round trip",24L,Pb.n(Pb.sub(Pb.parse(Pb.readFrame(new ByteArrayInputStream(Tv.keyMsg(24).framed()))),10),1));
     eq("open an app without debugging","25d205220a206d61726b65743a2f2f6c61756e63683f69643d6f72672e78626d632e6b6f6469",hex(Tv.linkMsg("market://launch?id=org.xbmc.kodi").framed()));
+    if(a.length>0&&a[0].equals("adfree")){System.out.print(a[1].equals("on")?AdFree.ON:a[1].equals("off")?AdFree.OFF:AdFree.GET);return;}
+    eq("last word","on",AdFree.last(".\n.\non"));
     eq("letter key",29,Tv.code('a'));eq("digit key",16,Tv.code('9'));eq("capital goes as text",0,Tv.code('A'));
     try{Pb.parse(new byte[]{0x52,0x7f,1});throw new AssertionError("bad length accepted");}catch(IOException e){System.out.println("ok  bad length rejected");}
     eq("1.10 is newer than 1.9",true,Release.newer("1.10","1.9"));eq("same is not newer",false,Release.newer("1.5","1.5"));eq("1.5.1 is newer than 1.5",true,Release.newer("1.5.1","1.5"));eq("old is not newer",false,Release.newer("1.4","1.5"));

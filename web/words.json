@@ -94,5 +94,13 @@
 "Update nahi laga. Dobara koshish karo.": ["The update was not installed. Try again.", "अपडेट नहीं लगा। दोबारा कोशिश करो।"],
 "List ke liye TV me USB debugging on hona chahiye.": ["The list needs USB debugging turned on on the TV.", "लिस्ट के लिए टीवी में USB debugging चालू होना चाहिए।"],
 "Dobara dhoondho": ["Search again", "दोबारा ढूँढो"],
-"TV nahi mila. TV on karo, dono ko ek hi Wi-Fi par rakho aur phone ka mobile data band karke dekho.": ["No TV found. Turn the TV on, keep both on the same Wi-Fi, and try with mobile data off.", "टीवी नहीं मिला। टीवी चालू करो, दोनों को एक ही Wi-Fi पर रखो और फ़ोन का मोबाइल डेटा बंद करके देखो।"]
+"TV nahi mila. TV on karo, dono ko ek hi Wi-Fi par rakho aur phone ka mobile data band karke dekho.": ["No TV found. Turn the TV on, keep both on the same Wi-Fi, and try with mobile data off.", "टीवी नहीं मिला। टीवी चालू करो, दोनों को एक ही Wi-Fi पर रखो और फ़ोन का मोबाइल डेटा बंद करके देखो।"],
+"Ad free": ["Ad free", "ऐड फ्री"],
+"Ad free: on": ["Ad free: on", "ऐड फ्री: चालू"],
+"Ad free: off": ["Ad free: off", "ऐड फ्री: बंद"],
+"Ad free badal raha hoon": ["Changing ad free", "ऐड फ्री बदल रहा हूँ"],
+"Ad free on. App dobara kholo. YouTube aur live match me ads aa sakte hain.": ["Ad free is on. Reopen the app on the TV. YouTube and live sport may still show ads.", "ऐड फ्री चालू। टीवी पर ऐप दोबारा खोलो। YouTube और लाइव मैच में ऐड आ सकते हैं।"],
+"Ad free off. TV pehle jaisa ho gaya.": ["Ad free is off. The TV is back to normal.", "ऐड फ्री बंद। टीवी पहले जैसा हो गया।"],
+"Is TV me ye setting nahi hai. Android 9 ya naya chahiye.": ["This TV does not have the setting. It needs Android 9 or newer.", "इस टीवी में यह सेटिंग नहीं है। Android 9 या नया चाहिए।"],
+"Is Wi-Fi par ad free nahi chala, isliye wapas hata diya.": ["Ad free did not work on this Wi-Fi, so it was turned back off.", "इस Wi-Fi पर ऐड फ्री नहीं चला, इसलिए वापस हटा दिया।"]
 }
