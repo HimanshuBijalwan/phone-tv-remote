@@ -78,5 +78,19 @@
 "Juda hua hai": ["Connected", "जुड़ा हुआ है"],
 "TV band hai": ["TV is off", "टीवी बंद है"],
 "TV dobara jodo": ["Connect the TV again", "टीवी दोबारा जोड़ो"],
-"TV dhoondh raha hoon": ["Looking for the TV", "टीवी ढूँढ रहा हूँ"]
+"TV dhoondh raha hoon": ["Looking for the TV", "टीवी ढूँढ रहा हूँ"],
+"Update": ["Update", "अपडेट"],
+"App": ["App", "ऐप"],
+"Update karo": ["Update", "अपडेट करो"],
+"Update dekho": ["Check for updates", "अपडेट देखो"],
+"Naya version {0} lagao": ["Install new version {0}", "नया वर्ज़न {0} लगाओ"],
+"Naya version {0} aaya hai": ["Version {0} is here", "नया वर्ज़न {0} आया है"],
+"TV ka connection aur settings waise hi rahenge.": ["Your TV connection and settings stay as they are.", "टीवी का कनेक्शन और सेटिंग्स वैसे ही रहेंगे।"],
+"GitHub tak nahi pahuncha. Internet dekho.": ["Could not reach GitHub. Check the internet.", "GitHub तक नहीं पहुँचा। इंटरनेट देखो।"],
+"App pehle se nayi hai.": ["You have the latest version.", "ऐप पहले से नया है।"],
+"Download ho raha hai: {0}%": ["Downloading: {0}%", "डाउनलोड हो रहा है: {0}%"],
+"Download nahi hua. Internet dekho aur dobara dabao.": ["Download failed. Check the internet and try again.", "डाउनलोड नहीं हुआ। इंटरनेट देखो और दोबारा दबाओ।"],
+"Android poochhe to Update dabao.": ["When Android asks, tap Update.", "Android पूछे तो Update दबाओ।"],
+"Update roka gaya.": ["Update cancelled.", "अपडेट रोका गया।"],
+"Update nahi laga. Dobara koshish karo.": ["The update was not installed. Try again.", "अपडेट नहीं लगा। दोबारा कोशिश करो।"]
 }

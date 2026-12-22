@@ -3,7 +3,7 @@ import android.app.Activity; import android.content.*; import android.net.nsd.*;
 import in.tvremote.core.*; import java.net.URLEncoder; import java.util.*; import java.util.concurrent.*; import org.json.*;
 public class Main extends Activity {
   private WebView w; private SharedPreferences p; private volatile Identity id; private volatile boolean front; private Pairing pairing;
-  private final Handler ui=new Handler(Looper.getMainLooper()); private final ExecutorService keys=Executors.newSingleThreadExecutor(),slow=Executors.newSingleThreadExecutor();
+  private final Handler ui=new Handler(Looper.getMainLooper()); private final ExecutorService keys=Executors.newSingleThreadExecutor(),slow=Executors.newSingleThreadExecutor(),net=Executors.newSingleThreadExecutor();
   private final Tv tv=new Tv(new Tv.Listener(){public void changed(){push();}public void typing(String s){js("typing("+JSONObject.quote(s)+")");}}); private Thread link; private volatile String err=""; private NsdManager nsd; private NsdManager.DiscoveryListener disc; private String pending; private boolean loaded;
   static final Map<String,Integer> K=new HashMap<>();
   static{String[] n={"POWER","HOME","BACK","DPAD_UP","DPAD_DOWN","DPAD_LEFT","DPAD_RIGHT","DPAD_CENTER","VOLUME_UP","VOLUME_DOWN","VOLUME_MUTE","MEDIA_PLAY_PAUSE","MEDIA_REWIND","MEDIA_FAST_FORWARD","DEL","ENTER","TV_INPUT","CHANNEL_UP","CHANNEL_DOWN","MENU","INFO","APP_SWITCH","CAPTIONS"};
@@ -11,7 +11,7 @@ public class Main extends Activity {
   protected void onCreate(Bundle b){super.onCreate(b);p=getSharedPreferences("tv",0);w=new WebView(this);w.setBackgroundColor(0xff25241f);w.setOverScrollMode(View.OVER_SCROLL_NEVER);
     WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);s.setTextZoom(100);
     w.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}public void onPageFinished(WebView v,String u){loaded=true;push();go();}});
-    w.addJavascriptInterface(new Js(),"Native");w.loadUrl("file:///android_asset/index.html");setContentView(w);nsd=(NsdManager)getSystemService(NSD_SERVICE);take(getIntent());}
+    w.addJavascriptInterface(new Js(),"Native");w.loadUrl("file:///android_asset/index.html");setContentView(w);nsd=(NsdManager)getSystemService(NSD_SERVICE);Update.failed=r->js("updateFailed("+JSONObject.quote(r)+")");take(getIntent());}
   protected void onNewIntent(Intent i){super.onNewIntent(i);take(i);go();}
   private void take(Intent i){pending=i==null?null:i.getStringExtra("go");}
   private void go(){if(!loaded||pending==null)return;js("shortcut("+JSONObject.quote(pending)+")");pending=null;}
@@ -19,7 +19,7 @@ public class Main extends Activity {
     // Only linked while visible: a linked phone hides the TV's own on-screen keyboard.
     link=new Thread(this::loop);link.start();}
   protected void onStop(){super.onStop();front=false;link.interrupt();tv.close();stopFind();}
-  protected void onDestroy(){super.onDestroy();keys.shutdownNow();slow.shutdownNow();if(pairing!=null)pairing.close();w.destroy();}
+  protected void onDestroy(){super.onDestroy();keys.shutdownNow();slow.shutdownNow();net.shutdownNow();if(pairing!=null)pairing.close();w.destroy();}
   private Identity me()throws Exception{synchronized(this){if(id==null)id=Identity.load(getFilesDir());return id;}}
   private void loop(){Thread me=Thread.currentThread();while(front&&link==me){String h=p.getString("host",null),pin=p.getString("pin",null);
       if(h!=null&&pin!=null)try{err="";tv.run(me(),h,pin);}catch(javax.net.ssl.SSLException e){err="pair";}catch(Exception e){err="off";}
@@ -51,14 +51,21 @@ public class Main extends Activity {
     case "sleep":{int m=b.getInt("v");if(m<0||m>300)throw new Exception("min");sh("pkill -9 -f 'tvremote_slee[p]'; true");
       return m==0?"":sh("setsid sh -c 'sleep "+m*60+"; input keyevent 223; : tvremote_sleep' >/dev/null 2>&1 </dev/null & sleep 1");}
     case "restart":return sh("setsid sh -c 'sleep 2; reboot' >/dev/null 2>&1 </dev/null & sleep 1");
+    // "auto" looks at most once in 6 hours; the button always looks. Returns the new version, or nothing.
+    case "check":{long now=System.currentTimeMillis(),d=now-p.getLong("checked",0);String v=p.getString("newest","0");if(!b.getString("v").equals("auto")||d<0||d>21600000L){v=Release.latest();p.edit().putLong("checked",now).putString("newest",v).apply();}return Release.newer(v,mine())?v:"";}
+    case "update":Update.install(this,p.getString("newest",""),n->js("updateAt("+n+")"));return "";
     case "pair":{String h=b.getString("v");if(!h.matches("\\d{1,3}(\\.\\d{1,3}){3}"))throw new Exception("ip");if(pairing!=null)pairing.close();pairing=new Pairing(me(),h);p.edit().putString("phost",h).putString("pname",b.optString("name")).apply();return "";}
     case "code":{if(pairing==null)throw new Exception("offline");String pin=pairing.finish(b.getString("v"));pairing=null;p.edit().putString("pin",pin).putString("host",p.getString("phost","")).putString("name",p.getString("pname","")).apply();return "";}
     default:throw new Exception("unknown");}}
+  private String mine(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException e){return "0";}}
   private final class Js{
     @JavascriptInterface public void send(final int n,String j){final JSONObject b;try{b=new JSONObject(j);}catch(JSONException e){return;}String d=b.optString("do");
-      (d.equals("key")||d.equals("type")||d.equals("text")||d.equals("search")?keys:slow).execute(()->{boolean ok=true;String r;try{r=run(b);}catch(IllegalArgumentException e){ok=false;r="code";}catch(Exception e){ok=false;r=""+e.getMessage();}js("done("+n+","+ok+","+JSONObject.quote(r==null?"":r)+")");});}
+      (d.equals("key")||d.equals("type")||d.equals("text")||d.equals("search")?keys:d.equals("check")||d.equals("update")?net:slow).execute(()->{boolean ok=true;String r;try{r=run(b);}catch(IllegalArgumentException e){ok=false;r="code";}catch(Exception e){ok=false;r=""+e.getMessage();}js("done("+n+","+ok+","+JSONObject.quote(r==null?"":r)+")");});}
     @JavascriptInterface public void tick(){ui.post(()->w.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING));}
     @JavascriptInterface public void kbd(final boolean show){ui.post(()->{android.view.inputmethod.InputMethodManager m=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(show){w.requestFocus();m.showSoftInput(w,0);}else m.hideSoftInputFromWindow(w.getWindowToken(),0);});}
+    @JavascriptInterface public String version(){return mine();}
+    @JavascriptInterface public String seenVersion(){return p.getString("seen","");}
+    @JavascriptInterface public void seen(String v){p.edit().putString("seen",v).apply();}
     @JavascriptInterface public String lang(){return p.getString("lang","");}
     @JavascriptInterface public void setLang(String l){p.edit().putString("lang",l).apply();}
     @JavascriptInterface public void mic(final String ask){ui.post(()->{try{startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,lang().equals("en")?"en-IN":"hi-IN").putExtra(RecognizerIntent.EXTRA_PROMPT,ask),7);}catch(ActivityNotFoundException e){js("noVoice()");}});}

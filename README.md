@@ -2,7 +2,7 @@
 
 Your phone as a remote for Android TV and Google TV. One tap opens an app, one tap searches by voice, and what you type on the phone appears on the TV as you type it.
 
-The whole app is about 90 KB. No ads, no account, no tracking: it talks only to your TV, over your own Wi-Fi.
+The whole app is about 90 KB. No ads, no account, no tracking: it talks to your TV over your own Wi-Fi, and to GitHub only to look for a new version.
 
 ![The remote, live keyboard, shortcuts and TV setup](docs/screens.png)
 
@@ -17,6 +17,7 @@ The whole app is about 90 KB. No ads, no account, no tracking: it talks only to 
 - **Shortcuts:** HDMI, Menu, Recent, Info, Subtitles, number pad, channel up/down
 - **Sleep timer:** 30 minutes, 1 hour or 2 hours
 - **Speed up:** closes background apps and shows how much memory was freed
+- **Updates inside the app:** it looks for a new version when you open it, at most once in 6 hours, and installs it after you agree
 - The phone's volume keys control the TV, and a long press on the app icon opens YouTube, JioTV+, Kodi or voice search
 
 **Three languages:** English, हिंदी and Hinglish (Hindi in Roman letters). The app asks the first time you open it, and you can switch later under Shortcuts > Language. The typing panel stays in English. To add or fix a translation, edit [`web/words.json`](web/words.json).
