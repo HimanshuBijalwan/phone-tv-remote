@@ -43,9 +43,9 @@ public class Main extends Activity {
     case "type":tv.type(b.optInt("del"),b.getString("v"));return "";
     case "text":tv.text(b.getString("v"));return "";
     case "search":tv.link("https://www.youtube.com/results?search_query="+URLEncoder.encode(b.getString("v"),"UTF-8"));return "";
-    case "settings":return sh("am start -a android.settings.SETTINGS");
+    case "settings":try{return sh("am start -a android.settings.SETTINGS");}catch(Adb.Off e){tv.launch("com.android.tv.settings");return "";}
     case "app":{String a=b.getString("v");if(!a.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))throw new Exception("app");
-      String r=sh("monkey -p "+a+" -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1");if(r.contains("No activities"))throw new Exception("missing");return "";}
+      String r;try{r=sh("monkey -p "+a+" -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1");}catch(Adb.Off e){tv.launch(a);return "";}if(r.contains("No activities"))throw new Exception("missing");return "";}
     case "apps":{JSONArray o=new JSONArray();for(String l:new TreeSet<>(Arrays.asList(sh("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep /").split("\\s+"))))if(l.contains("/"))o.put(l.substring(0,l.indexOf('/')));return o.toString();}
     case "fast":return sh("a=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); am kill-all; sleep 3; b=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); echo $((a/1024)) $((b/1024))");
     case "sleep":{int m=b.getInt("v");if(m<0||m>300)throw new Exception("min");sh("pkill -9 -f 'tvremote_slee[p]'; true");

@@ -3,6 +3,8 @@ import java.io.*; import java.math.BigInteger; import java.net.*; import java.ni
 /** One shell command per connection over the TV's USB-debugging port. Used only for fixed commands. */
 public final class Adb {
   static final int CNXN=0x4e584e43,AUTH=0x48545541,OPEN=0x4e45504f,OKAY=0x59414b4f,CLSE=0x45534c43,WRTE=0x45545257;
+  /** The TV has no open debugging port, so nothing was sent. */
+  public static final class Off extends IOException{Off(){super("connect: debugging is off");}}
   public interface Ask{void allowOnTv();}
   private static void put(OutputStream o,int c,int a,int b,byte[] d)throws IOException{int sum=0;for(byte x:d)sum+=x&0xff;
     ByteBuffer h=ByteBuffer.allocate(24+d.length).order(ByteOrder.LITTLE_ENDIAN);h.putInt(c).putInt(a).putInt(b).putInt(d.length).putInt(sum).putInt(~c).put(d);o.write(h.array());o.flush();}
@@ -14,7 +16,7 @@ public final class Adb {
     b.putInt(64).putInt(w.subtract(n.mod(w).modInverse(w)).intValue());le(b,n);le(b,BigInteger.ONE.shiftLeft(4096).mod(n));b.putInt(k.getPublicExponent().intValue());return b.array();}
   private static void le(ByteBuffer b,BigInteger v){byte[] m=Pairing.mag(v);for(int i=0;i<256;i++)b.put(i<m.length?m[m.length-1-i]:0);}
   public static String shell(Identity id,String host,String cmd,Ask ask)throws Exception{
-    try(Socket s=new Socket()){s.connect(new InetSocketAddress(host,5555),4000);s.setSoTimeout(12000);DataInputStream in=new DataInputStream(new BufferedInputStream(s.getInputStream()));OutputStream o=s.getOutputStream();
+    try(Socket s=new Socket()){try{s.connect(new InetSocketAddress(host,5555),2500);}catch(IOException e){throw new Off();}s.setSoTimeout(12000);DataInputStream in=new DataInputStream(new BufferedInputStream(s.getInputStream()));OutputStream o=s.getOutputStream();
       put(o,CNXN,0x01000000,4096,"host::\0".getBytes("UTF-8"));boolean signed=false,asked=false;M m;
       while((m=get(in)).c!=CNXN){if(m.c!=AUTH||m.a!=1)throw new IOException("adb auth");
         if(!signed){put(o,AUTH,2,0,sign(id,m.d));signed=true;}

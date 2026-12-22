@@ -108,7 +108,7 @@ $('md').onclick=()=>{tick();if(was){was=[...was].slice(0,-1).join('');tx.value=Z
 $('yt').onclick=async()=>{const q=was.trim();if(!q)return say(t('Pehle kuch likho.'));if(await send('search',q)){typeClose();say(t('YouTube par: {0}',q))}};
 const mic=()=>{tick();Native.mic(t('TV par kya dekhna hai?'))};$('mic').onclick=mic;
 async function heard(q){if(!q)return say(t('Awaaz samajh nahi aayi. Dobara bolo.'));if(await send('search',q))say(t('YouTube par: {0}',q))}
-let apps;$('more').onclick=async()=>{tick();$('sh').classList.add('open');if(apps)return list();$('al').textContent=t('TV se list aa rahi hai');const r=await send('apps');if(!r||r===true){$('al').textContent=t('List nahi mili.');return}apps=JSON.parse(r);list()};
+let apps;$('more').onclick=async()=>{tick();$('sh').classList.add('open');if(apps)return list();$('al').textContent=t('TV se list aa rahi hai');const r=await send('apps');if(!r||r===true){$('al').textContent=t('List ke liye TV me USB debugging on hona chahiye.');return}apps=JSON.parse(r);list()};
 function list(){$('al').textContent='';for(const a of apps){const b=document.createElement('button');b.className='k';b.textContent=nm(a);b.onclick=()=>{$('sh').classList.remove('open');open(a)};$('al').append(b)}}
 $('shx').onclick=()=>$('sh').classList.remove('open');
 document.querySelector('[data-s=fast]').onclick=async()=>{tick();say(t('Background apps band kar raha hoon'),6000);const r=await send('fast');if(r&&r!==true){const[a,b]=r.split(' ').map(Number);say(b>a?t('{0} MB RAM khaali hui. Ab {1} MB hai.',b-a,b):t('RAM pehle se theek hai: {0} MB khaali.',b),4500)}};

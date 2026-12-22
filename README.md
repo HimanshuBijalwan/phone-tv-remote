@@ -41,9 +41,9 @@ Tried it on another TV? Please [open an issue](https://github.com/HimanshuBijalw
 2. Install the APK and open it. Choose your TV, or type its IP address.
 3. Type the 6 character code shown on the TV.
 
-That is enough for the dial, volume, voice search and keyboard.
+That is enough for the dial, volume, voice search and keyboard. App buttons and Settings are also tried this way when USB debugging is off. This is new and depends on the TV: some TVs disconnect the remote for a moment when an app opens.
 
-**For app buttons, Settings, the sleep timer, Speed up and restart**, the TV also needs USB debugging:
+**For the sleep timer, Speed up, restart, the list of all apps, and more reliable app buttons**, turn on USB debugging too:
 
 1. On the TV, open Settings > Device Preferences > About and press OK on **Build** 7 times.
 2. Go back, open **Developer options** and turn on **USB debugging**.
@@ -58,7 +58,7 @@ This part needs the TV to accept debugging on network port 5555. Some newer TVs 
 | Problem | Try this |
 |---|---|
 | The app keeps saying "Looking for the TV" | Check that both are on the same Wi-Fi. A TV with two saved networks can switch by itself: forget the one you do not use |
-| App buttons do nothing | Turn on USB debugging and choose Always allow on the TV |
+| App buttons do nothing, or the remote disconnects when an app opens | Turn on USB debugging and choose Always allow on the TV |
 | The phone keyboard does not open by itself | Some apps, such as YouTube, draw their own keyboard. Tap **Keyboard** in the app |
 | The TV's own keyboard is hidden | Close the phone app. The TV hides its keyboard while a phone is connected |
 

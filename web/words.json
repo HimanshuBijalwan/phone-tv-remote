@@ -62,7 +62,6 @@
 "TV par kya dekhna hai?": ["What do you want to watch?", "टीवी पर क्या देखना है?"],
 "Phone me Google voice nahi mila.": ["Google voice was not found on this phone.", "फ़ोन में Google voice नहीं मिला।"],
 "TV se list aa rahi hai": ["Getting the list from the TV", "टीवी से लिस्ट आ रही है"],
-"List nahi mili.": ["Could not get the list.", "लिस्ट नहीं मिली।"],
 "Background apps band kar raha hoon": ["Closing background apps", "पीछे चल रहे ऐप बंद कर रहा हूँ"],
 "{0} MB RAM khaali hui. Ab {1} MB hai.": ["Freed {0} MB of RAM. Now {1} MB is free.", "{0} MB RAM खाली हुई। अब {1} MB है।"],
 "RAM pehle se theek hai: {0} MB khaali.": ["RAM is already fine: {0} MB free.", "RAM पहले से ठीक है: {0} MB खाली।"],
@@ -92,5 +91,6 @@
 "Download nahi hua. Internet dekho aur dobara dabao.": ["Download failed. Check the internet and try again.", "डाउनलोड नहीं हुआ। इंटरनेट देखो और दोबारा दबाओ।"],
 "Android poochhe to Update dabao.": ["When Android asks, tap Update.", "Android पूछे तो Update दबाओ।"],
 "Update roka gaya.": ["Update cancelled.", "अपडेट रोका गया।"],
-"Update nahi laga. Dobara koshish karo.": ["The update was not installed. Try again.", "अपडेट नहीं लगा। दोबारा कोशिश करो।"]
+"Update nahi laga. Dobara koshish karo.": ["The update was not installed. Try again.", "अपडेट नहीं लगा। दोबारा कोशिश करो।"],
+"List ke liye TV me USB debugging on hona chahiye.": ["The list needs USB debugging turned on on the TV.", "लिस्ट के लिए टीवी में USB debugging चालू होना चाहिए।"]
 }

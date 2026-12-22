@@ -31,7 +31,10 @@ public final class Tv {
   private void flush(StringBuilder o)throws IOException{if(o.length()>0){text(o.toString());o.setLength(0);}}
   public static int code(int c){return c>='a'&&c<='z'?29+c-'a':c>='0'&&c<='9'?7+c-'0':c==' '?62:0;}
   public static Pb keyMsg(int code){return new Pb().msg(10,new Pb().num(1,code).num(2,3));}
-  public void link(String url)throws IOException{ready();put(new Pb().msg(90,new Pb().str(1,url)));}
+  public void link(String url)throws IOException{ready();put(linkMsg(url));}
+  /** Opens an app without debugging. Some TVs drop the remote link for a moment when they get this. */
+  public void launch(String pkg)throws IOException{link("market://launch?id="+pkg);}
+  public static Pb linkMsg(String url){return new Pb().msg(90,new Pb().str(1,url));}
   public void text(String t)throws IOException{ready();put(textMsg(t,imeC,fieldC));}
   public static Pb textMsg(String t,long c,long f){int n=t.codePointCount(0,t.length());return new Pb().msg(21,new Pb().num(1,c).num(2,f).msg(3,new Pb().num(1,1).msg(2,new Pb().num(1,n).num(2,n).str(3,t))));}
   public void close(){SSLSocket c=s;s=null;if(c!=null)try{c.close();}catch(IOException e){}}
