@@ -1,0 +1,65 @@
+package in.tvremote.app;
+import android.app.Activity; import android.content.*; import android.net.nsd.*; import android.os.*; import android.speech.RecognizerIntent; import android.view.*; import android.webkit.*;
+import in.tvremote.core.*; import java.net.URLEncoder; import java.util.*; import java.util.concurrent.*; import org.json.*;
+public class Main extends Activity {
+  private WebView w; private SharedPreferences p; private volatile Identity id; private volatile boolean front; private Pairing pairing;
+  private final Handler ui=new Handler(Looper.getMainLooper()); private final ExecutorService keys=Executors.newSingleThreadExecutor(),slow=Executors.newSingleThreadExecutor();
+  private final Tv tv=new Tv(new Tv.Listener(){public void changed(){push();}public void typing(String s){js("typing("+JSONObject.quote(s)+")");}}); private Thread link; private volatile String err=""; private NsdManager nsd; private NsdManager.DiscoveryListener disc; private String pending; private boolean loaded;
+  static final Map<String,Integer> K=new HashMap<>();
+  static{String[] n={"POWER","HOME","BACK","DPAD_UP","DPAD_DOWN","DPAD_LEFT","DPAD_RIGHT","DPAD_CENTER","VOLUME_UP","VOLUME_DOWN","VOLUME_MUTE","MEDIA_PLAY_PAUSE","MEDIA_REWIND","MEDIA_FAST_FORWARD","DEL","ENTER","TV_INPUT","CHANNEL_UP","CHANNEL_DOWN","MENU","INFO","APP_SWITCH","CAPTIONS"};
+    int[] c={26,3,4,19,20,21,22,23,24,25,164,85,89,90,67,66,178,166,167,82,165,187,175};for(int i=0;i<n.length;i++)K.put(n[i],c[i]);for(int i=0;i<10;i++)K.put(""+i,7+i);}
+  protected void onCreate(Bundle b){super.onCreate(b);p=getSharedPreferences("tv",0);w=new WebView(this);w.setBackgroundColor(0xff25241f);w.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);s.setTextZoom(100);
+    w.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}public void onPageFinished(WebView v,String u){loaded=true;push();go();}});
+    w.addJavascriptInterface(new Js(),"Native");w.loadUrl("file:///android_asset/index.html");setContentView(w);nsd=(NsdManager)getSystemService(NSD_SERVICE);take(getIntent());}
+  protected void onNewIntent(Intent i){super.onNewIntent(i);take(i);go();}
+  private void take(Intent i){pending=i==null?null:i.getStringExtra("go");}
+  private void go(){if(!loaded||pending==null)return;js("shortcut("+JSONObject.quote(pending)+")");pending=null;}
+  protected void onStart(){super.onStart();front=true;find();
+    // Only linked while visible: a linked phone hides the TV's own on-screen keyboard.
+    link=new Thread(this::loop);link.start();}
+  protected void onStop(){super.onStop();front=false;link.interrupt();tv.close();stopFind();}
+  protected void onDestroy(){super.onDestroy();keys.shutdownNow();slow.shutdownNow();if(pairing!=null)pairing.close();w.destroy();}
+  private Identity me()throws Exception{synchronized(this){if(id==null)id=Identity.load(getFilesDir());return id;}}
+  private void loop(){Thread me=Thread.currentThread();while(front&&link==me){String h=p.getString("host",null),pin=p.getString("pin",null);
+      if(h!=null&&pin!=null)try{err="";tv.run(me(),h,pin);}catch(javax.net.ssl.SSLException e){err="pair";}catch(Exception e){err="off";}
+      push();try{Thread.sleep(1200);}catch(InterruptedException e){return;}}}
+  private void push(){try{js("onTv("+new JSONObject().put("up",tv.up).put("on",tv.on).put("app",tv.app).put("vol",tv.vol).put("muted",tv.muted).put("paired",p.getString("pin",null)!=null).put("err",err).put("host",p.getString("host","")).put("name",p.getString("name",""))+")");}catch(JSONException e){}}
+  private void js(final String c){ui.post(()->{if(loaded)w.evaluateJavascript(c.replace("\u2028"," ").replace("\u2029"," "),null);});}
+  private void find(){if(disc!=null)return;disc=new NsdManager.DiscoveryListener(){
+      public void onStartDiscoveryFailed(String t,int e){disc=null;}public void onStopDiscoveryFailed(String t,int e){}public void onDiscoveryStarted(String t){}public void onDiscoveryStopped(String t){}public void onServiceLost(NsdServiceInfo i){}
+      public void onServiceFound(NsdServiceInfo i){try{nsd.resolveService(i,new NsdManager.ResolveListener(){public void onResolveFailed(NsdServiceInfo i,int e){}
+        public void onServiceResolved(NsdServiceInfo i){if(i.getHost()==null)return;String h=i.getHost().getHostAddress(),n=i.getServiceName();
+          // The TV's address can change; follow it by name. The pinned certificate still has to match.
+          if(n.equals(p.getString("name",null))&&!h.equals(p.getString("host",null))&&h.indexOf(':')<0)p.edit().putString("host",h).apply();
+          if(h.indexOf(':')<0)js("found("+JSONObject.quote(n)+","+JSONObject.quote(h)+")");}});}catch(Exception e){}}};
+    try{nsd.discoverServices("_androidtvremote2._tcp",NsdManager.PROTOCOL_DNS_SD,disc);}catch(Exception e){disc=null;}}
+  private void stopFind(){if(disc!=null)try{nsd.stopServiceDiscovery(disc);}catch(Exception e){}disc=null;}
+  public boolean dispatchKeyEvent(KeyEvent e){int c=e.getKeyCode();if(c==24||c==25){if(e.getAction()==0)keys.execute(()->{try{tv.key(c);}catch(Exception x){}});return true;}return super.dispatchKeyEvent(e);}
+  public void onBackPressed(){w.evaluateJavascript("back()",r->{if(!"true".equals(r))moveTaskToBack(true);});}
+  private String sh(String c)throws Exception{String h=p.getString("host",null);if(h==null)throw new Exception("offline");return Adb.shell(me(),h,c,()->js("allow()"));}
+  private String run(JSONObject b)throws Exception{switch(b.getString("do")){
+    case "key":{Integer k=K.get(b.getString("v"));if(k==null)throw new Exception("key");tv.key(k);return "";}
+    case "type":tv.type(b.optInt("del"),b.getString("v"));return "";
+    case "text":tv.text(b.getString("v"));return "";
+    case "search":tv.link("https://www.youtube.com/results?search_query="+URLEncoder.encode(b.getString("v"),"UTF-8"));return "";
+    case "settings":return sh("am start -a android.settings.SETTINGS");
+    case "app":{String a=b.getString("v");if(!a.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))throw new Exception("app");
+      String r=sh("monkey -p "+a+" -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1");if(r.contains("No activities"))throw new Exception("missing");return "";}
+    case "apps":{JSONArray o=new JSONArray();for(String l:new TreeSet<>(Arrays.asList(sh("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep /").split("\\s+"))))if(l.contains("/"))o.put(l.substring(0,l.indexOf('/')));return o.toString();}
+    case "fast":return sh("a=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); am kill-all; sleep 3; b=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); echo $((a/1024)) $((b/1024))");
+    case "sleep":{int m=b.getInt("v");if(m<0||m>300)throw new Exception("min");sh("pkill -9 -f 'tvremote_slee[p]'; true");
+      return m==0?"":sh("setsid sh -c 'sleep "+m*60+"; input keyevent 223; : tvremote_sleep' >/dev/null 2>&1 </dev/null & sleep 1");}
+    case "restart":return sh("setsid sh -c 'sleep 2; reboot' >/dev/null 2>&1 </dev/null & sleep 1");
+    case "pair":{String h=b.getString("v");if(!h.matches("\\d{1,3}(\\.\\d{1,3}){3}"))throw new Exception("ip");if(pairing!=null)pairing.close();pairing=new Pairing(me(),h);p.edit().putString("phost",h).putString("pname",b.optString("name")).apply();return "";}
+    case "code":{if(pairing==null)throw new Exception("offline");String pin=pairing.finish(b.getString("v"));pairing=null;p.edit().putString("pin",pin).putString("host",p.getString("phost","")).putString("name",p.getString("pname","")).apply();return "";}
+    default:throw new Exception("unknown");}}
+  private final class Js{
+    @JavascriptInterface public void send(final int n,String j){final JSONObject b;try{b=new JSONObject(j);}catch(JSONException e){return;}String d=b.optString("do");
+      (d.equals("key")||d.equals("type")||d.equals("text")||d.equals("search")?keys:slow).execute(()->{boolean ok=true;String r;try{r=run(b);}catch(IllegalArgumentException e){ok=false;r="code";}catch(Exception e){ok=false;r=""+e.getMessage();}js("done("+n+","+ok+","+JSONObject.quote(r==null?"":r)+")");});}
+    @JavascriptInterface public void tick(){ui.post(()->w.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING));}
+    @JavascriptInterface public void kbd(final boolean show){ui.post(()->{android.view.inputmethod.InputMethodManager m=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(show){w.requestFocus();m.showSoftInput(w,0);}else m.hideSoftInputFromWindow(w.getWindowToken(),0);});}
+    @JavascriptInterface public void mic(){ui.post(()->{try{startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,"hi-IN").putExtra(RecognizerIntent.EXTRA_PROMPT,"TV par kya dekhna hai?"),7);}catch(ActivityNotFoundException e){js("say('Phone me Google voice nahi mila.')");}});}
+  }
+  protected void onActivityResult(int q,int r,Intent d){if(q!=7)return;ArrayList<String> x=d==null?null:d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);js("heard("+(r==RESULT_OK&&x!=null&&!x.isEmpty()?JSONObject.quote(x.get(0)):"null")+")");}
+}

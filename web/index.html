@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>TV Remote</title>
+<style>
+@font-face{font-family:B;font-weight:500;src:url(fonts/f500.woff2)}@font-face{font-family:B;font-weight:600;src:url(fonts/f600.woff2)}
+:root{/*ICONS*/--body:#25241f;--body2:#1a1916;--key:#35332d;--key2:#2a2924;--bone:#ece5d6;--dim:#a79f8e;--amber:#f2a33a;--edge:#4b483f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{background:#0f0e0c;color:var(--bone);font:500 15px/1.2 B,sans-serif;display:grid;place-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.r{width:100%;height:100dvh;max-width:430px;max-height:900px;padding:max(14px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(10px,2dvh,20px);background:linear-gradient(100deg,#2c2a25,var(--body) 30%,var(--body2));position:relative}
+@media(min-width:500px){.r{height:min(860px,96dvh);border-radius:54px 54px 70px 70px;padding:26px 26px 30px;box-shadow:0 0 0 1px #000,inset 0 1px 0 #55524a,inset 0 -3px 6px #000,0 40px 80px #000}}
+.i{display:block;width:24px;height:24px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.k{background:linear-gradient(var(--key),var(--key2));box-shadow:inset 0 1px 0 var(--edge),0 3px 0 #11100e,0 5px 9px #0008;display:grid;place-items:center;transition:transform .07s,box-shadow .07s}
+.k:active,.k.on{transform:translateY(3px);box-shadow:inset 0 1px 0 #3c3a33,0 0 0 #11100e,0 1px 2px #0008}
+header{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:14px}
+.sq{width:52px;height:52px;border-radius:50%}.pw{color:#ff8a70}
+.st b{display:block;font-weight:600;font-size:19px}.st span{color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#6d675b;margin-right:8px;vertical-align:2px}.up .st b::before{background:#8fd18a}
+.apps{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:9px}
+.apps .k{height:clamp(46px,6.6dvh,56px);border-radius:12px;grid-auto-flow:column;gap:8px;font-weight:600;justify-content:center;padding:0 8px}
+.apps .yt{background:linear-gradient(#efe8da,#d8d0bf);color:#25241f;box-shadow:inset 0 1px 0 #fff,0 3px 0 #11100e,0 5px 9px #0008}.apps .yt .i{color:#c4302b;width:28px;height:28px}
+.apps .ps{grid-column:1}.apps .hs{grid-column:2/4}
+.mid{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(8px,1.6dvh,16px);justify-items:center;container-type:size;min-height:0}
+.dial{--s:min(100cqw,100cqh - 72px,320px);width:var(--s);height:var(--s);border-radius:50%;position:relative;align-self:center;touch-action:none;background:repeating-conic-gradient(#16150f 0 1.5deg,#45423a 1.5deg 3deg);box-shadow:0 12px 24px #0009,0 0 0 1px #0d0c0a}
+.face{position:absolute;inset:11px;border-radius:50%;background:conic-gradient(from 210deg,#3b3932,#2a2823,#403d35,#2b2924,#3b3932);box-shadow:inset 0 1px 0 #656156,inset 0 -2px 5px #0009;transition:transform .09s}
+.face[data-d=DPAD_UP]{transform:perspective(600px) rotateX(9deg)}.face[data-d=DPAD_DOWN]{transform:perspective(600px) rotateX(-9deg)}.face[data-d=DPAD_LEFT]{transform:perspective(600px) rotateY(-9deg)}.face[data-d=DPAD_RIGHT]{transform:perspective(600px) rotateY(9deg)}
+.face>button{position:absolute;width:33%;height:33%;display:grid;place-items:center;color:var(--dim);border-radius:50%}
+.face [data-k=DPAD_UP]{top:0;left:33.5%}.face [data-k=DPAD_DOWN]{bottom:0;left:33.5%}.face [data-k=DPAD_LEFT]{left:0;top:33.5%}.face [data-k=DPAD_RIGHT]{right:0;top:33.5%}
+.face .ok{inset:31%;width:auto;height:auto;font-size:22px;font-weight:600;color:var(--bone);background:radial-gradient(circle at 50% 120%,#45423a,#25231f 75%);box-shadow:inset 0 3px 7px #000a,0 1px 0 #5b574d}
+.nav{display:flex;gap:12px;width:100%}.nav .k{flex:1;height:54px;border-radius:27px;grid-auto-flow:column;gap:8px;justify-content:center;font-weight:600}
+.low{display:grid;grid-template-columns:64px 1fr 64px;gap:16px;align-items:center}
+.rock{height:clamp(138px,20dvh,172px);border-radius:32px;grid-template-rows:1fr auto 1fr;overflow:hidden}.rock:active{transform:none}
+.rock button{width:64px;height:100%;display:grid;place-items:center}.rock button:active{background:#0004;color:var(--amber)}
+.rock output{font-weight:600;font-size:17px;color:var(--dim)}.rock .pp{height:48px;color:var(--bone)}
+.voice{justify-self:center;width:clamp(108px,16dvh,136px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#ffba5c,var(--amber) 45%,#cf7f19);color:#2a1a03;box-shadow:inset 0 2px 0 #ffd99c,0 4px 0 #6d410a,0 12px 22px #0009;align-content:center;gap:4px;font-weight:600}
+.voice .i{width:42px;height:42px}footer .k,.msg{font-family:B,sans-serif}.voice.on{animation:p 1s infinite alternate}@keyframes p{to{filter:brightness(1.18)}}
+.ft{display:flex;gap:12px}.ft .k{height:48px;border-radius:12px;flex:1;grid-auto-flow:column;gap:9px;justify-content:center}
+.ty{position:absolute;left:14px;right:14px;bottom:14px;background:#efe8da;color:#25241f;border-radius:18px;padding:14px;display:none;gap:10px;box-shadow:0 -10px 50px #000}.ty.open{display:flex}
+.ty input{flex:1;min-width:0;font:500 18px B;background:none;border:0;border-bottom:2px solid #25241f;color:inherit;height:48px;outline-offset:4px}.ty button{width:48px;height:48px;display:grid;place-items:center}
+.msg{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--bone);color:#25241f;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;width:max-content;max-width:86%;transition:opacity .15s;z-index:3}.msg.s{opacity:1}
+@media(max-height:680px){.low .rock{height:124px}.voice{width:100px}.voice .i{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.face{transform:none!important}}
+
+.r{max-width:none;max-height:none}@media(min-width:500px){.r{border-radius:0;height:100dvh;max-width:480px;box-shadow:none}}
+.sheet{position:absolute;inset:auto 0 0;max-height:88%;overflow-y:auto;background:#2f2d28;border-radius:26px 26px 0 0;box-shadow:0 -1px 0 var(--edge),0 -24px 60px #000c;padding:18px 20px 26px;display:none;z-index:2;overscroll-behavior:contain}
+.sheet.open{display:block}.sheet h2{font:600 19px B;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sheet h2 button{width:48px;height:48px;display:grid;place-items:center}
+.sheet h3{font:600 15px B;color:var(--dim);margin:20px 0 9px}.g{display:grid;gap:9px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.g .k{min-height:50px;border-radius:12px;grid-auto-flow:column;gap:8px;justify-content:center;font-weight:600;padding:6px 10px}.num{display:grid;grid-template-columns:1fr 76px;gap:14px}.num .g .k{font-size:20px;border-radius:25px}.num .rock{height:auto;border-radius:38px}.num .rock button{width:76px}
+.warn{color:#ff8a70}.ty{flex-wrap:wrap}.ty input{flex:1 1 60%}.ty .w{width:auto;flex:1;grid-auto-flow:column;gap:8px;font-weight:600;border:1.5px solid #25241f;border-radius:12px}
+.setup p{color:var(--dim);margin:4px 0 14px;font-size:16px;line-height:1.35}.setup input{width:100%;height:54px;background:#1c1b17;border:1px solid var(--edge);border-radius:12px;color:var(--bone);font:600 20px B;padding:0 14px;margin-bottom:10px}#cd{letter-spacing:.3em;text-transform:uppercase}
+.setup .go{width:100%;height:54px;border-radius:12px;background:var(--amber);color:#2a1a03;font-weight:600;font-size:17px}[hidden]{display:none!important}
+</style></head><body><main class="r" id="r">
+<header><button class="k sq pw" data-k="POWER" aria-label="Power"><i class="i" style="--m:var(--i-power)"></i></button><div class="st" aria-live="polite"><b id="nm">TV</b><span id="ap">Jud raha hai</span></div><button class="k sq" data-k="SETTINGS" aria-label="Settings"><i class="i" style="--m:var(--i-gear-six)"></i></button></header>
+<nav class="apps" aria-label="Apps">
+<button class="k yt" data-a="com.google.android.youtube.tv"><i class="i" style="--m:var(--i-b-youtube)"></i>YouTube</button><button class="k" data-a="com.jio.media.jiotvplus"><i class="i" style="--m:var(--i-b-jio)"></i>TV+</button><button class="k" data-a="org.xbmc.kodi"><i class="i" style="--m:var(--i-b-kodi)"></i>Kodi</button>
+<button class="k ps" data-a="com.android.vending"><i class="i" style="--m:var(--i-b-googleplay)"></i>Play Store</button><button class="k hs" data-a="in.startv.hotstar"><i class="i" style="--m:var(--i-television-simple)"></i>Hotstar</button></nav>
+<section class="mid"><div class="dial" id="dial"><div class="face" id="face"><button data-k="DPAD_UP" aria-label="Upar"><i class="i" style="--m:var(--i-caret-up)"></i></button><button data-k="DPAD_LEFT" aria-label="Baayen"><i class="i" style="--m:var(--i-caret-left)"></i></button><button data-k="DPAD_RIGHT" aria-label="Daayen"><i class="i" style="--m:var(--i-caret-right)"></i></button><button data-k="DPAD_DOWN" aria-label="Neeche"><i class="i" style="--m:var(--i-caret-down)"></i></button><button class="ok" data-k="DPAD_CENTER">OK</button></div></div>
+<div class="nav"><button class="k" data-k="BACK"><i class="i" style="--m:var(--i-arrow-u-up-left)"></i>Back</button><button class="k" data-k="HOME"><i class="i" style="--m:var(--i-house)"></i>Home</button></div></section>
+<section class="low"><div class="k rock"><button data-k="VOLUME_UP" data-rep aria-label="Volume badhao"><i class="i" style="--m:var(--i-plus)"></i></button><output id="vol">Vol</output><button data-k="VOLUME_DOWN" data-rep aria-label="Volume kam karo"><i class="i" style="--m:var(--i-minus)"></i></button></div>
+<button class="k voice" id="mic"><i class="i" style="--m:var(--i-microphone)"></i><span id="ml">Bolo</span></button>
+<div class="k rock"><button data-k="MEDIA_FAST_FORWARD" aria-label="Aage"><i class="i" style="--m:var(--i-fast-forward)"></i></button><button class="pp" data-k="MEDIA_PLAY_PAUSE" aria-label="Play ya pause"><i class="i" style="--m:var(--i-play-pause)"></i></button><button data-k="MEDIA_REWIND" aria-label="Peeche"><i class="i" style="--m:var(--i-rewind)"></i></button></div></section>
+<footer class="ft"><button class="k" data-k="VOLUME_MUTE" aria-label="Mute"><i class="i" style="--m:var(--i-speaker-slash)"></i></button><button class="k" id="kb" style="flex:1.6"><i class="i" style="--m:var(--i-keyboard)"></i>Keyboard</button><button class="k" id="more" style="flex:1.6"><i class="i" style="--m:var(--i-dots-nine)"></i>Shortcuts</button></footer>
+<form class="ty" id="ty"><input id="tx" aria-label="TV par likhne ka text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" id="cl" aria-label="Band karo"><i class="i" style="--m:var(--i-x)"></i></button><button type="button" class="w" id="md"><i class="i" style="--m:var(--i-backspace)"></i>Mitao</button><button type="button" class="w" data-k="ENTER"><i class="i" style="--m:var(--i-arrow-elbow-down-left)"></i>Enter</button><button type="button" class="w" id="yt"><i class="i" style="--m:var(--i-b-youtube)"></i>Search</button></form>
+<section class="sheet" id="sh" aria-label="Shortcuts"><h2>Shortcuts<button id="shx" aria-label="Band karo"><i class="i" style="--m:var(--i-x)"></i></button></h2>
+<div class="g g3"><button class="k" data-k="TV_INPUT"><i class="i" style="--m:var(--i-hdmi)"></i>HDMI</button><button class="k" data-k="MENU"><i class="i" style="--m:var(--i-list)"></i>Menu</button><button class="k" data-k="APP_SWITCH"><i class="i" style="--m:var(--i-cards)"></i>Recent</button><button class="k" data-k="INFO"><i class="i" style="--m:var(--i-info)"></i>Info</button><button class="k" data-k="CAPTIONS"><i class="i" style="--m:var(--i-closed-captioning)"></i>Subtitle</button><button class="k" data-s="fast"><i class="i" style="--m:var(--i-lightning)"></i>TV fast</button></div>
+<h3>Channel number</h3><div class="num"><div class="g g3"><button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button><button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button><button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button><button class="k" data-k="DEL" aria-label="Mitao"><i class="i" style="--m:var(--i-backspace)"></i></button><button class="k" data-k="0">0</button><button class="k" data-k="ENTER" aria-label="Enter"><i class="i" style="--m:var(--i-arrow-elbow-down-left)"></i></button></div><div class="k rock"><button data-k="CHANNEL_UP" aria-label="Agla channel"><i class="i" style="--m:var(--i-caret-up)"></i></button><output>CH</output><button data-k="CHANNEL_DOWN" aria-label="Pichhla channel"><i class="i" style="--m:var(--i-caret-down)"></i></button></div></div>
+<h3>TV apne aap band ho</h3><div class="g" style="grid-template-columns:repeat(4,1fr)"><button class="k" data-z="30">30 min</button><button class="k" data-z="60">1 ghanta</button><button class="k" data-z="120">2 ghante</button><button class="k" data-z="0">Hatao</button></div>
+<h3>TV ki saari apps</h3><div class="g g2" id="al"></div>
+<h3>TV</h3><div class="g g2"><button class="k warn" id="rs"><i class="i" style="--m:var(--i-arrows-clockwise)"></i><span>Restart</span></button><button class="k" id="rp"><i class="i" style="--m:var(--i-television)"></i>TV badlo</button></div></section>
+<section class="sheet setup" id="su" aria-label="TV jodo"><div id="s1"><h2>Apna TV jodo<button id="sux" aria-label="Band karo"><i class="i" style="--m:var(--i-x)"></i></button></h2><p>Phone aur TV ek hi Wi-Fi par rakho. TV mil jaye to use chuno.</p><div class="g" id="fl"></div><h3>TV yahan na dikhe to uska IP likho</h3><input id="ip" inputmode="decimal" placeholder="192.168.1.20" aria-label="TV ka IP address"><button class="go" id="ipg">Jodo</button></div>
+<form id="s2" hidden><h2>TV par code dekho</h2><p>TV ki screen par 6 akshar ka code aaya hai. Wahi yahan likho.</p><input id="cd" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="TV ka code"><button class="go">Code bhejo</button></form></section><div class="msg" id="msg" role="status"></div></main>
+<script>
+const $=i=>document.getElementById(i),names={'com.google.android.youtube.tv':'YouTube','com.jio.media.jiotvplus':'JioTV+','org.xbmc.kodi':'Kodi','com.android.vending':'Play Store','in.startv.hotstar':'Hotstar','com.google.android.tvlauncher':'Home screen','com.android.tv.settings':'Settings','com.tcl.tv':'Live TV','com.tcl.ui_mediaCenter':'Media Center','com.netflix.ninja':'Netflix','com.tcl.usercenter':'TCL account','com.tcl.tvweishi':'TCL Guard','com.amazon.amazonvideo.livingroom':'Prime Video'};
+const nm=p=>names[p]||(p.split('.').pop().replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()));
+let mt,T={},n=0,wait={};
+function say(t,ms){$('msg').textContent=t;$('msg').classList.add('s');clearTimeout(mt);mt=setTimeout(()=>$('msg').classList.remove('s'),ms||2800)}
+function done(i,ok,r){const w=wait[i];delete wait[i];w&&w(ok,r)}
+const why=r=>r=='missing'?'Ye app TV me nahi hai.':r=='code'?'Code galat hai. Dobara dekho.':/denied|auth|timed out|timeout|refused|ECONN|connect/i.test(r)?'TV ne ijazat nahi di. TV me USB debugging on karke dobara dabao.':'TV tak nahi pahuncha. Wi-Fi dekho.';
+const call=(d,v,x)=>new Promise(res=>{const i=++n;wait[i]=(ok,r)=>res({ok,r});Native.send(i,JSON.stringify(Object.assign({do:d,v},x)))});
+const send=async(d,v,quiet,x)=>{const a=await call(d,v,x);if(!a.ok&&!quiet)say(a.r=='offline'?'TV se juda nahi hai.':why(a.r));return a.ok?(a.r||true):false};
+const tick=()=>Native.tick();
+function allow(){say('TV par "Allow USB debugging" aaya hai. Always allow chuno.',9000)}
+let swiped=false,lastUp=0;const tilt=k=>{$('face').dataset.d=k;setTimeout(()=>$('face').dataset.d='',110)};
+const key=k=>{tick();return k=='SETTINGS'?send('settings'):send('key',k)};
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;if('rep' in b.dataset){let t;b.onpointerdown=()=>{key(k);t=setTimeout(()=>t=setInterval(()=>send('key',k,1),140),420)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{clearTimeout(t);clearInterval(t)};b.onclick=e=>{if(!e.detail)key(k)}}
+else b.onclick=()=>{if(swiped)return;if(k.startsWith('DPAD'))tilt(k);key(k)}});
+const open=async p=>{tick();say(nm(p)+' khol raha hoon');await send('app',p)};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>open(b.dataset.a));
+let p;const dial=$('dial');dial.onpointerdown=e=>{p=[e.clientX,e.clientY];swiped=false};
+dial.onpointermove=e=>{if(!p)return;const x=e.clientX-p[0],y=e.clientY-p[1];if(Math.hypot(x,y)<38)return;swiped=true;const k=Math.abs(x)>Math.abs(y)?(x>0?'DPAD_RIGHT':'DPAD_LEFT'):(y>0?'DPAD_DOWN':'DPAD_UP');p=[e.clientX,e.clientY];tilt(k);key(k)};
+const end=()=>{p=null;setTimeout(()=>swiped=false,0)};addEventListener('pointerup',end);addEventListener('pointercancel',end);
+// Live typing. Z is an invisible first character, so backspace still reaches the TV when the box is empty.
+const Z='​',tx=$('tx');let was='',closed=0;
+const blank=()=>{was='';tx.value=Z;try{tx.setSelectionRange(1,1)}catch{}};
+const typeOpen=()=>{$('sh').classList.remove('open');$('ty').classList.add('open');blank();tx.focus();Native.kbd(true)};
+const typeClose=()=>{closed=Date.now();$('ty').classList.remove('open');tx.blur();Native.kbd(false)};
+function diff(a,b){a=[...a];b=[...b];let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return{del:a.length-i,add:b.slice(i).join('')}}
+tx.oninput=()=>{const lost=!tx.value.includes(Z),now=tx.value.split(Z).join('');if(lost&&!was&&!now){send('type','',0,{del:1});return blank()}
+const d=diff(was,now);was=now;if(d.del||d.add)send('type',d.add,0,{del:d.del});if(lost){tx.value=Z+now;tx.setSelectionRange(tx.value.length,tx.value.length)}};
+function typing(){if($('ty').classList.contains('open')||$('su').classList.contains('open')||Date.now()-closed<4000)return;typeOpen()}
+$('kb').onclick=()=>{tick();typeOpen()};$('cl').onclick=typeClose;
+$('ty').onsubmit=e=>{e.preventDefault();key('ENTER');blank()};
+$('md').onclick=()=>{tick();if(was){was=[...was].slice(0,-1).join('');tx.value=Z+was}send('type','',0,{del:1});tx.focus()};
+$('yt').onclick=async()=>{const t=was.trim();if(!t)return say('Pehle kuch likho.');if(await send('search',t)){typeClose();say('YouTube par: '+t)}};
+const mic=()=>{tick();Native.mic()};$('mic').onclick=mic;
+async function heard(q){if(!q)return say('Awaaz samajh nahi aayi. Dobara bolo.');if(await send('search',q))say('YouTube par: '+q)}
+let apps;$('more').onclick=async()=>{tick();$('sh').classList.add('open');if(apps)return;$('al').textContent='TV se list aa rahi hai';const r=await send('apps');if(!r||r===true){$('al').textContent='List nahi mili.';return}apps=JSON.parse(r);$('al').textContent='';for(const a of apps){const b=document.createElement('button');b.className='k';b.textContent=nm(a);b.onclick=()=>{$('sh').classList.remove('open');open(a)};$('al').append(b)}};
+$('shx').onclick=()=>$('sh').classList.remove('open');
+document.querySelector('[data-s=fast]').onclick=async()=>{tick();say('Background apps band kar raha hoon',6000);const r=await send('fast');if(r&&r!==true){const[a,b]=r.split(' ').map(Number);say(b>a?`${b-a} MB RAM khaali hui. Ab ${b} MB hai.`:`RAM pehle se theek hai: ${b} MB khaali.`,4500)}};
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=async()=>{tick();const m=+b.dataset.z;if(await send('sleep',m))say(m?`TV ${b.textContent} me band ho jayega.`:'Timer hata diya.')});
+let rt;$('rs').onclick=async()=>{tick();const s=$('rs').querySelector('span');if(!rt){s.textContent='Pakka? Dobara dabao';rt=setTimeout(()=>{rt=0;s.textContent='Restart'},3500);return}clearTimeout(rt);rt=0;s.textContent='Restart';if(await send('restart'))say('TV restart ho raha hai',5000)};
+const setup=()=>{$('sh').classList.remove('open');$('su').classList.add('open');$('s1').hidden=false;$('s2').hidden=true;$('sux').hidden=!T.paired};$('rp').onclick=setup;$('sux').onclick=()=>$('su').classList.remove('open');
+let pn='';const pair=async(h,name)=>{tick();pn=name;say('TV par code mang raha hoon',8000);const a=await call('pair',h,{name});if(!a.ok)return say('TV nahi mila. IP aur Wi-Fi dekho.');$('s1').hidden=true;$('s2').hidden=false;$('cd').value='';$('cd').focus();say('TV par code dekho')};
+function found(name,h){let b=[...$('fl').children].find(x=>x.dataset.n==name);if(!b){b=document.createElement('button');b.className='k';b.dataset.n=name;$('fl').append(b)}b.textContent=name+'  '+h;b.onclick=()=>pair(h,name)}
+$('ipg').onclick=()=>pair($('ip').value.trim(),'');
+$('s2').onsubmit=async e=>{e.preventDefault();const a=await call('code',$('cd').value.trim());if(a.ok){$('su').classList.remove('open');$('cd').blur();say('TV jud gaya')}else if(a.r=='code')say(why('code'));else{say('Code purana ho gaya. TV dobara chuno.');setup()}};
+let seen=false;function onTv(s){T=s;$('r').classList.toggle('up',!!s.up);$('nm').textContent=s.name||'TV';$('ap').textContent=!s.paired?'TV jodna baaki hai':s.up?(s.on?(s.app?nm(s.app):'Juda hua hai'):'TV band hai'):s.err=='pair'?'TV dobara jodo':'TV dhoondh raha hoon';if(s.vol>=0)$('vol').textContent=s.muted?'Mute':s.vol;if(!s.paired&&!seen){setup()}seen=true}
+function back(){for(const i of['ty','sh','su'])if($(i).classList.contains('open')&&(i!='su'||T.paired)){i=='ty'?typeClose():$(i).classList.remove('open');return true}return false}
+function shortcut(g){if(g=='mic')mic();else open(g)}
+</script></body></html>

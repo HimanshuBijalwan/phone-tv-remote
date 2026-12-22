@@ -1,0 +1,103 @@
+# Phone TV Remote
+
+Your phone as a remote for Android TV and Google TV. One tap opens an app, one tap searches by voice, and what you type on the phone appears on the TV as you type it.
+
+The whole app is about 90 KB. No ads, no account, no tracking: it talks only to your TV, over your own Wi-Fi.
+
+![The remote, live keyboard, shortcuts and TV setup](docs/screens.png)
+
+**[Download the APK](https://github.com/HimanshuBijalwan/phone-tv-remote/releases/latest)** (Android 8.0 or newer)
+
+## What it does
+
+- **Dial:** swipe to move, tap for OK
+- **App buttons:** YouTube, JioTV+, Kodi, Play Store, Hotstar, plus a list of every app on your TV
+- **Voice:** speak in Hindi or English to search YouTube on the TV
+- **Live keyboard:** letters and backspace go to the TV as you type, and the phone keyboard opens when the TV asks for text
+- **Shortcuts:** HDMI, Menu, Recent, Info, Subtitles, number pad, channel up/down
+- **Sleep timer:** 30 minutes, 1 hour or 2 hours
+- **TV fast:** closes background apps and shows how much memory was freed
+- The phone's volume keys control the TV, and a long press on the app icon opens YouTube, JioTV+, Kodi or voice search
+
+The app's text is in Hinglish (Hindi in Roman letters).
+
+## Which TVs work
+
+| TV or box | Works? |
+|---|---|
+| TCL Android TV, Android 9 | **Tested** |
+| Other Android TV and Google TV sets and boxes, for example models from Sony, TCL, Xiaomi, Hisense or Philips, Chromecast with Google TV, Nvidia Shield | Should work, not tested yet |
+| Amazon Fire TV | No. It does not include Google's remote service |
+| Samsung (Tizen), LG (webOS), Roku, Apple TV | No. They use different systems |
+
+One brand can sell TVs with different systems, so check the model and not only the brand. **Quick check:** on the TV, open Settings > Apps > See all apps > Show system apps. If **Android TV Remote Service** is there with version 5 or newer, the remote should work.
+
+Tried it on another TV? Please [open an issue](https://github.com/HimanshuBijalwan/phone-tv-remote/issues) with the model and what worked, and I will add it here.
+
+## Set it up
+
+1. Put the phone and the TV on the same Wi-Fi.
+2. Install the APK and open it. Choose your TV, or type its IP address.
+3. Type the 6 character code shown on the TV.
+
+That is enough for the dial, volume, voice search and keyboard.
+
+**For app buttons, Settings, the sleep timer, TV fast and restart**, the TV also needs USB debugging:
+
+1. On the TV, open Settings > Device Preferences > About and press OK on **Build** 7 times.
+2. Go back, open **Developer options** and turn on **USB debugging**.
+3. Press an app button on the phone, then choose **Always allow** on the TV.
+
+This part needs the TV to accept debugging on network port 5555. Some newer TVs only offer Wireless debugging on another port, which is not supported yet.
+
+> **Safety:** with USB debugging on, devices on your Wi-Fi can ask the TV for access. Use a Wi-Fi with a password, never allow a request you did not start, and turn debugging off if you stop using these buttons.
+
+## If something does not work
+
+| Problem | Try this |
+|---|---|
+| The app keeps saying "TV dhoondh raha hoon" | Check that both are on the same Wi-Fi. A TV with two saved networks can switch by itself: forget the one you do not use |
+| App buttons do nothing | Turn on USB debugging and choose Always allow on the TV |
+| The phone keyboard does not open by itself | Some apps, such as YouTube, draw their own keyboard. Tap **Keyboard** in the app |
+| The TV's own keyboard is hidden | Close the phone app. The TV hides its keyboard while a phone is connected |
+
+## Ideas for next versions
+
+- [ ] Choose and reorder your own app buttons
+- [ ] English and Hindi (Devanagari) language options
+- [ ] More than one TV
+- [ ] Wake a sleeping TV over the network
+- [ ] Touchpad and mouse pointer mode
+- [ ] Home screen widget and Quick Settings tile
+- [ ] Send a link or video from the phone's Share menu to the TV
+- [ ] See the TV screen on the phone
+- [ ] Voice search inside other apps, not only YouTube
+- [ ] Wireless debugging support for newer TVs
+
+## How it works
+
+- `src/in/tvremote/core`: the TV protocol in plain Java, with no libraries. TLS on port 6467 for pairing and 6466 for control. After pairing, the app remembers the TV's certificate and refuses any other.
+- `src/in/tvremote/app`: the Android app around it.
+- `web/`: the remote's design, bundled inside the app.
+
+## Build it yourself
+
+You need a JDK (11 or newer), Python 3 and the Android SDK (`build-tools` and one `platform`). There is no Gradle.
+
+```bash
+export ANDROID_HOME=/path/to/android/sdk
+./test.sh     # checks the protocol code, no TV needed
+./build.sh    # writes out/TV-Remote.apk
+```
+
+An APK you build is signed with your own key, so uninstall the released one before installing it.
+
+## Credits
+
+Made by **[Himanshu Bijalwan](https://github.com/HimanshuBijalwan)**. Code under the [MIT license](LICENSE).
+
+- Protocol reference: [androidtvremote2](https://github.com/tronikos/androidtvremote2) (Apache 2.0)
+- Icons: [Phosphor](https://phosphoricons.com) (MIT) and [Simple Icons](https://simpleicons.org) (CC0)
+- Font: [Barlow](https://github.com/jpt/barlow) (SIL Open Font License 1.1)
+
+YouTube, Google Play, JioTV+, Hotstar, Kodi and the TV brands belong to their owners. This project is not connected to or endorsed by any of them.

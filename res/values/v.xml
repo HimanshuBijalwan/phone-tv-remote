@@ -1,0 +1,2 @@
+<resources><color name="body">#25241f</color><style name="T" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/body</item><item name="android:statusBarColor">@color/body</item><item name="android:navigationBarColor">#1a1916</item></style>
+<string name="s1">YouTube</string><string name="s2">JioTV+</string><string name="s3">Kodi</string><string name="s4">Bolo</string></resources>
