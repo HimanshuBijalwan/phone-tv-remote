@@ -59,7 +59,9 @@ public class Main extends Activity {
       (d.equals("key")||d.equals("type")||d.equals("text")||d.equals("search")?keys:slow).execute(()->{boolean ok=true;String r;try{r=run(b);}catch(IllegalArgumentException e){ok=false;r="code";}catch(Exception e){ok=false;r=""+e.getMessage();}js("done("+n+","+ok+","+JSONObject.quote(r==null?"":r)+")");});}
     @JavascriptInterface public void tick(){ui.post(()->w.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING));}
     @JavascriptInterface public void kbd(final boolean show){ui.post(()->{android.view.inputmethod.InputMethodManager m=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(show){w.requestFocus();m.showSoftInput(w,0);}else m.hideSoftInputFromWindow(w.getWindowToken(),0);});}
-    @JavascriptInterface public void mic(){ui.post(()->{try{startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,"hi-IN").putExtra(RecognizerIntent.EXTRA_PROMPT,"TV par kya dekhna hai?"),7);}catch(ActivityNotFoundException e){js("say('Phone me Google voice nahi mila.')");}});}
+    @JavascriptInterface public String lang(){return p.getString("lang","");}
+    @JavascriptInterface public void setLang(String l){p.edit().putString("lang",l).apply();}
+    @JavascriptInterface public void mic(final String ask){ui.post(()->{try{startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,lang().equals("en")?"en-IN":"hi-IN").putExtra(RecognizerIntent.EXTRA_PROMPT,ask),7);}catch(ActivityNotFoundException e){js("noVoice()");}});}
   }
   protected void onActivityResult(int q,int r,Intent d){if(q!=7)return;ArrayList<String> x=d==null?null:d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);js("heard("+(r==RESULT_OK&&x!=null&&!x.isEmpty()?JSONObject.quote(x.get(0)):"null")+")");}
 }

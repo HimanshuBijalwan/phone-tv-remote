@@ -16,10 +16,10 @@ The whole app is about 90 KB. No ads, no account, no tracking: it talks only to 
 - **Live keyboard:** letters and backspace go to the TV as you type, and the phone keyboard opens when the TV asks for text
 - **Shortcuts:** HDMI, Menu, Recent, Info, Subtitles, number pad, channel up/down
 - **Sleep timer:** 30 minutes, 1 hour or 2 hours
-- **TV fast:** closes background apps and shows how much memory was freed
+- **Speed up:** closes background apps and shows how much memory was freed
 - The phone's volume keys control the TV, and a long press on the app icon opens YouTube, JioTV+, Kodi or voice search
 
-The app's text is in Hinglish (Hindi in Roman letters).
+**Three languages:** English, हिंदी and Hinglish (Hindi in Roman letters). The app asks the first time you open it, and you can switch later under Shortcuts > Language. The typing panel stays in English. To add or fix a translation, edit [`web/words.json`](web/words.json).
 
 ## Which TVs work
 
@@ -42,7 +42,7 @@ Tried it on another TV? Please [open an issue](https://github.com/HimanshuBijalw
 
 That is enough for the dial, volume, voice search and keyboard.
 
-**For app buttons, Settings, the sleep timer, TV fast and restart**, the TV also needs USB debugging:
+**For app buttons, Settings, the sleep timer, Speed up and restart**, the TV also needs USB debugging:
 
 1. On the TV, open Settings > Device Preferences > About and press OK on **Build** 7 times.
 2. Go back, open **Developer options** and turn on **USB debugging**.
@@ -56,7 +56,7 @@ This part needs the TV to accept debugging on network port 5555. Some newer TVs 
 
 | Problem | Try this |
 |---|---|
-| The app keeps saying "TV dhoondh raha hoon" | Check that both are on the same Wi-Fi. A TV with two saved networks can switch by itself: forget the one you do not use |
+| The app keeps saying "Looking for the TV" | Check that both are on the same Wi-Fi. A TV with two saved networks can switch by itself: forget the one you do not use |
 | App buttons do nothing | Turn on USB debugging and choose Always allow on the TV |
 | The phone keyboard does not open by itself | Some apps, such as YouTube, draw their own keyboard. Tap **Keyboard** in the app |
 | The TV's own keyboard is hidden | Close the phone app. The TV hides its keyboard while a phone is connected |
@@ -64,7 +64,6 @@ This part needs the TV to accept debugging on network port 5555. Some newer TVs 
 ## Ideas for next versions
 
 - [ ] Choose and reorder your own app buttons
-- [ ] English and Hindi (Devanagari) language options
 - [ ] More than one TV
 - [ ] Wake a sleeping TV over the network
 - [ ] Touchpad and mouse pointer mode
