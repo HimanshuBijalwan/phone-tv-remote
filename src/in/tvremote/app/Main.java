@@ -4,7 +4,7 @@ import in.tvremote.core.*; import java.net.URLEncoder; import java.util.*; impor
 public class Main extends Activity {
   private WebView w; private SharedPreferences p; private volatile Identity id; private volatile boolean front; private Pairing pairing;
   private final Handler ui=new Handler(Looper.getMainLooper()); private final ExecutorService keys=Executors.newSingleThreadExecutor(),slow=Executors.newSingleThreadExecutor(),net=Executors.newSingleThreadExecutor();
-  private final Tv tv=new Tv(new Tv.Listener(){public void changed(){push();}public void typing(String s){js("typing("+JSONObject.quote(s)+")");}}); private Thread link; private volatile String err=""; private NsdManager nsd; private NsdManager.DiscoveryListener disc; private String pending; private boolean loaded;
+  private final Tv tv=new Tv(new Tv.Listener(){public void changed(){push();}public void typing(String s){js("typing("+JSONObject.quote(s)+")");}}); private Thread link; private volatile String err=""; private NsdManager nsd; private NsdManager.DiscoveryListener disc; private String pending; private boolean loaded; private android.net.wifi.WifiManager.MulticastLock ear; private volatile long scanned; private volatile boolean scanning;
   static final Map<String,Integer> K=new HashMap<>();
   static{String[] n={"POWER","HOME","BACK","DPAD_UP","DPAD_DOWN","DPAD_LEFT","DPAD_RIGHT","DPAD_CENTER","VOLUME_UP","VOLUME_DOWN","VOLUME_MUTE","MEDIA_PLAY_PAUSE","MEDIA_REWIND","MEDIA_FAST_FORWARD","DEL","ENTER","TV_INPUT","CHANNEL_UP","CHANNEL_DOWN","MENU","INFO","APP_SWITCH","CAPTIONS"};
     int[] c={26,3,4,19,20,21,22,23,24,25,164,85,89,90,67,66,178,166,167,82,165,187,175};for(int i=0;i<n.length;i++)K.put(n[i],c[i]);for(int i=0;i<10;i++)K.put(""+i,7+i);}
@@ -22,19 +22,26 @@ public class Main extends Activity {
   protected void onDestroy(){super.onDestroy();keys.shutdownNow();slow.shutdownNow();net.shutdownNow();if(pairing!=null)pairing.close();w.destroy();}
   private Identity me()throws Exception{synchronized(this){if(id==null)id=Identity.load(getFilesDir());return id;}}
   private void loop(){Thread me=Thread.currentThread();while(front&&link==me){String h=p.getString("host",null),pin=p.getString("pin",null);
-      if(h!=null&&pin!=null)try{err="";tv.run(me(),h,pin);}catch(javax.net.ssl.SSLException e){err="pair";}catch(Exception e){err="off";}
+      if(h!=null&&pin!=null)try{err="";tv.run(me(),h,pin);}catch(javax.net.ssl.SSLException e){err="pair";}catch(Exception e){err="off";if(System.currentTimeMillis()-scanned>20000)scan();}
       push();try{Thread.sleep(1200);}catch(InterruptedException e){return;}}}
   private void push(){try{js("onTv("+new JSONObject().put("up",tv.up).put("on",tv.on).put("app",tv.app).put("vol",tv.vol).put("muted",tv.muted).put("paired",p.getString("pin",null)!=null).put("err",err).put("host",p.getString("host","")).put("name",p.getString("name",""))+")");}catch(JSONException e){}}
   private void js(final String c){ui.post(()->{if(loaded)w.evaluateJavascript(c.replace("\u2028"," ").replace("\u2029"," "),null);});}
-  private void find(){if(disc!=null)return;disc=new NsdManager.DiscoveryListener(){
+  // Two ways at once: listen for the TV's announcement, and knock on each address of this Wi-Fi.
+  private void scan(){if(scanning||!front)return;scanning=true;scanned=System.currentTimeMillis();new Thread(()->{try{String pin=p.getString("pin",null);
+      Scan.run(me(),(h,n,fp)->{if(fp.equals(pin)&&!tv.up)p.edit().putString("host",h).apply();js("found("+JSONObject.quote(n)+","+JSONObject.quote(h)+")");});}catch(Exception e){}finally{scanning=false;js("scanned()");}}).start();}
+  private void resolve(NsdServiceInfo i,int tries){try{nsd.resolveService(i,new NsdManager.ResolveListener(){
+      public void onResolveFailed(NsdServiceInfo s,int e){if(tries<6&&front)ui.postDelayed(()->resolve(i,tries+1),400);}
+      public void onServiceResolved(NsdServiceInfo s){if(s.getHost()==null)return;String h=s.getHost().getHostAddress(),n=s.getServiceName();if(h.indexOf(':')>=0)return;
+        // The TV's address can change; follow it by name. The pinned certificate still has to match.
+        if(h.equals(p.getString("host",null)))p.edit().putString("name",n).apply();else if(n.equals(p.getString("name",null)))p.edit().putString("host",h).apply();
+        js("found("+JSONObject.quote(n)+","+JSONObject.quote(h)+",1)");}});}catch(Exception e){}}
+  private void find(){if(ear==null){ear=((android.net.wifi.WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE)).createMulticastLock("tv");ear.setReferenceCounted(false);}
+    try{ear.acquire();}catch(Exception e){}
+    if(p.getString("pin",null)==null)scan();if(disc!=null)return;disc=new NsdManager.DiscoveryListener(){
       public void onStartDiscoveryFailed(String t,int e){disc=null;}public void onStopDiscoveryFailed(String t,int e){}public void onDiscoveryStarted(String t){}public void onDiscoveryStopped(String t){}public void onServiceLost(NsdServiceInfo i){}
-      public void onServiceFound(NsdServiceInfo i){try{nsd.resolveService(i,new NsdManager.ResolveListener(){public void onResolveFailed(NsdServiceInfo i,int e){}
-        public void onServiceResolved(NsdServiceInfo i){if(i.getHost()==null)return;String h=i.getHost().getHostAddress(),n=i.getServiceName();
-          // The TV's address can change; follow it by name. The pinned certificate still has to match.
-          if(n.equals(p.getString("name",null))&&!h.equals(p.getString("host",null))&&h.indexOf(':')<0)p.edit().putString("host",h).apply();
-          if(h.indexOf(':')<0)js("found("+JSONObject.quote(n)+","+JSONObject.quote(h)+")");}});}catch(Exception e){}}};
+      public void onServiceFound(NsdServiceInfo i){ui.post(()->resolve(i,0));}};
     try{nsd.discoverServices("_androidtvremote2._tcp",NsdManager.PROTOCOL_DNS_SD,disc);}catch(Exception e){disc=null;}}
-  private void stopFind(){if(disc!=null)try{nsd.stopServiceDiscovery(disc);}catch(Exception e){}disc=null;}
+  private void stopFind(){if(disc!=null)try{nsd.stopServiceDiscovery(disc);}catch(Exception e){}disc=null;if(ear!=null)try{ear.release();}catch(Exception e){}}
   public boolean dispatchKeyEvent(KeyEvent e){int c=e.getKeyCode();if(c==24||c==25){if(e.getAction()==0)keys.execute(()->{try{tv.key(c);}catch(Exception x){}});return true;}return super.dispatchKeyEvent(e);}
   public void onBackPressed(){w.evaluateJavascript("back()",r->{if(!"true".equals(r))moveTaskToBack(true);});}
   private String sh(String c)throws Exception{String h=p.getString("host",null);if(h==null)throw new Exception("offline");return Adb.shell(me(),h,c,()->js("allow()"));}
@@ -63,6 +70,7 @@ public class Main extends Activity {
       (d.equals("key")||d.equals("type")||d.equals("text")||d.equals("search")?keys:d.equals("check")||d.equals("update")?net:slow).execute(()->{boolean ok=true;String r;try{r=run(b);}catch(IllegalArgumentException e){ok=false;r="code";}catch(Exception e){ok=false;r=""+e.getMessage();}js("done("+n+","+ok+","+JSONObject.quote(r==null?"":r)+")");});}
     @JavascriptInterface public void tick(){ui.post(()->w.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING));}
     @JavascriptInterface public void kbd(final boolean show){ui.post(()->{android.view.inputmethod.InputMethodManager m=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(show){w.requestFocus();m.showSoftInput(w,0);}else m.hideSoftInputFromWindow(w.getWindowToken(),0);});}
+    @JavascriptInterface public void look(){ui.post(()->{stopFind();find();scan();});}
     @JavascriptInterface public String version(){return mine();}
     @JavascriptInterface public String seenVersion(){return p.getString("seen","");}
     @JavascriptInterface public void seen(String v){p.edit().putString("seen",v).apply();}
