@@ -127,5 +127,10 @@
 "HD channel": ["HD channels", "HD चैनल"],
 "Wapas": ["Back", "वापस"],
 "Jo channel do baar dekhoge wo yahan apne aap aa jayega.": ["Watch a channel twice and it appears here by itself.", "जो चैनल दो बार देखोगे वह यहाँ अपने आप आ जाएगा।"],
-"Isme abhi koi channel nahi hai.": ["No channels here right now.", "इसमें अभी कोई चैनल नहीं है।"]
+"Isme abhi koi channel nahi hai.": ["No channels here right now.", "इसमें अभी कोई चैनल नहीं है।"],
+"Channel ka naam bolo": ["Say the channel name", "चैनल का नाम बोलो"],
+"Pehle wala channel": ["Last watched channel", "पहले वाला चैनल"],
+"Kaunsa channel?": ["Which channel?", "कौन सा चैनल?"],
+"Pehle wala channel khol raha hoon": ["Going back to the last channel", "पहले वाला चैनल खोल रहा हूँ"],
+"Iske liye TV par naya TV Player chahiye.": ["This needs the new TV Player on the TV.", "इसके लिए TV पर नया TV Player चाहिए।"]
 }

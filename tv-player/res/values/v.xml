@@ -1,1 +1,3 @@
-<resources><string name="no">This channel is not playing right now</string><string name="wait">Opening</string></resources>
+<resources><string name="no">This channel is not playing right now</string><string name="wait">Opening</string><string name="next">Next:</string>
+<string name="hint">Up/Down: change channel   OK: list   Left: last channel</string><string name="nofav">Channels you open twice from the phone appear here.</string><string name="empty">No channels here right now.</string>
+<string-array name="tabs"><item>Favourites</item><item>HD</item><item>Top channels</item><item>News</item><item>Serials</item><item>Films</item><item>Sports</item><item>Bhakti</item><item>Music</item><item>Kids</item><item>Knowledge</item><item>More</item></string-array></resources>

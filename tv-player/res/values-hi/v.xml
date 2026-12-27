@@ -1,1 +1,3 @@
-<resources><string name="no">यह चैनल अभी नहीं चल रहा</string><string name="wait">खुल रहा है</string></resources>
+<resources><string name="no">यह चैनल अभी नहीं चल रहा</string><string name="wait">खुल रहा है</string><string name="next">आगे:</string>
+<string name="hint">ऊपर/नीचे: चैनल बदलें   OK: लिस्ट   बाएँ: पिछला चैनल</string><string name="nofav">जो चैनल फ़ोन से दो बार खोलेंगे वे यहाँ आ जाएँगे।</string><string name="empty">यहाँ अभी कोई चैनल नहीं है।</string>
+<string-array name="tabs"><item>पसंद</item><item>HD</item><item>ख़ास</item><item>न्यूज़</item><item>सीरियल</item><item>फ़िल्म</item><item>खेल</item><item>भक्ति</item><item>गाने</item><item>बच्चे</item><item>ज्ञान</item><item>और</item></string-array></resources>

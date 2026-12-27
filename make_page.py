@@ -1,6 +1,6 @@
 """Inlines icons and fonts from web/ into one page, so the app never loads anything from the network."""
 import base64, json, os, re, sys, urllib.parse
-html = open("web/index.html", encoding="utf-8").read()
+html = open("web/index.html", encoding="utf-8").read().replace("/*MATCH*/", open("web/match.js", encoding="utf-8").read())
 names = sorted(set(re.findall(r"var\(--i-([\w-]+)\)", html)))
 icon = lambda n: open(f"web/icons/{n}.svg", encoding="utf-8").read()
 html = html.replace("/*ICONS*/", "".join(f'--i-{n}:url("data:image/svg+xml,{urllib.parse.quote(icon(n))}");' for n in names))

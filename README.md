@@ -12,9 +12,10 @@ The whole app is about 90 KB. No ads, no account, no tracking: it talks to your 
 
 - **Dial:** swipe to move, tap for OK
 - **Channel button:** a list of live channels with logos, by topic and with search. One tap opens the channel on the TV. It needs [JioTV Go](https://github.com/JioTV-Go/jiotv_go_app) on the TV, logged in with your own Jio number, and USB debugging. Paid channels appear once your Jio plan opens them. Tabs at the bottom sort them, the HD tab holds only channels measured at 720 lines or more, and what you open twice moves to Favourites. JioTV Go is a separate, unofficial app
-- **HD player (optional):** `TV-Player.apk` from the release goes on the TV: `adb install TV-Player.apk`. The Channel button then plays the HD stream through the TV's own Widevine. Without it the TV's built-in player shows the lighter stream.
+- **HD player (optional):** `TV-Player.apk` from the release goes on the TV: `adb install TV-Player.apk`. The Channel button then plays the HD stream through the TV's own Widevine. Without it the TV's built-in player shows the lighter stream. In this player up and down change the channel, left goes back to the last one, OK opens the channel list with what is on now, and right shows the programme. This works from the TV's own remote too. It does not update itself: install the new APK over the old one.
 - **App buttons:** JioTV Go, YouTube, Hotstar, Kodi, Play Store, plus a list of every app on your TV
-- **Voice:** speak in Hindi or English to search YouTube on the TV
+- **Voice:** say a channel ("Aaj Tak lagao") to open it, or anything else to search YouTube on the TV, in Hindi or English
+- **More than one phone:** pair each phone once; they can stay connected together
 - **Live keyboard:** letters and backspace go to the TV as you type, and the phone keyboard opens when the TV asks for text
 - **Shortcuts:** HDMI, Menu, Recent, Info, Subtitles, number pad, channel up/down
 - **Sleep timer:** 30 minutes, 1 hour or 2 hours

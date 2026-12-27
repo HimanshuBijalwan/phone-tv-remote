@@ -55,10 +55,10 @@ public class Main extends Activity {
       String r;try{r=sh("monkey -p "+a+" -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1");}catch(Adb.Off e){tv.launch(a);return "";}if(r.contains("No activities"))throw new Exception("missing");return "";}
     case "channels":return channels(b.getString("v").equals("saved"));
     case "logo":return logo(b.getString("v"));
-    case "channel":{String id=b.getString("v"),h=p.getString("host",null);if(h==null)throw new Exception("offline");String c=Jtv.play(id,b.optString("name"));
-      if(!Jtv.up(h)){js("waking()");if(sh("monkey -p "+Jtv.APP+" -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1").contains("No activities"))throw new Exception("missing");
-        for(int i=0;!Jtv.up(h);i++){if(i==40)throw new Exception("jtvslow");Thread.sleep(1000);}Thread.sleep(1500);}
+    case "channel":{String id=b.getString("v"),h=p.getString("host",null);if(h==null)throw new Exception("offline");String c=Jtv.play(id,b.optString("name"),b.optString("tab"),b.optString("fav"));wake(h);
       String no=Jtv.check(h,id);if(!no.isEmpty())throw new Exception(no);if(sh(c).contains("Error"))throw new Exception("player");return "";}
+    case "last":{String h=p.getString("host",null);if(h==null)throw new Exception("offline");wake(h);if(sh(Jtv.LAST).contains("Error"))throw new Exception("noplayer");return "";}
+    case "now":return sh(Jtv.NOW);
     case "apps":{JSONArray o=new JSONArray();for(String l:new TreeSet<>(Arrays.asList(sh("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep /").split("\\s+"))))if(l.contains("/"))o.put(l.substring(0,l.indexOf('/')));return o.toString();}
     case "fast":return sh("a=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); am kill-all; sleep 3; b=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); echo $((a/1024)) $((b/1024))");
     case "adfree":{String v=b.getString("v");return AdFree.last(sh(v.equals("on")?AdFree.ON:v.equals("off")?AdFree.OFF:AdFree.GET));}
@@ -71,6 +71,9 @@ public class Main extends Activity {
     case "pair":{String h=b.getString("v");if(!h.matches("\\d{1,3}(\\.\\d{1,3}){3}"))throw new Exception("ip");if(pairing!=null)pairing.close();pairing=new Pairing(me(),h);p.edit().putString("phost",h).putString("pname",b.optString("name")).apply();return "";}
     case "code":{if(pairing==null)throw new Exception("offline");String pin=pairing.finish(b.getString("v"));pairing=null;p.edit().putString("pin",pin).putString("host",p.getString("phost","")).putString("name",p.getString("pname","")).apply();return "";}
     default:throw new Exception("unknown");}}
+  /** Starts JioTV Go on the TV when its server is not running, and waits for it. */
+  private void wake(String h)throws Exception{if(Jtv.up(h))return;js("waking()");if(sh("monkey -p "+Jtv.APP+" -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1").contains("No activities"))throw new Exception("missing");
+    for(int i=0;!Jtv.up(h);i++){if(i==40)throw new Exception("jtvslow");Thread.sleep(1000);}Thread.sleep(1500);}
   // Channels as [id,name,category,logo,language]. Paid ones are listed only when Jio opens one of them for this login. The last good list is kept, so it opens at once even while the TV is busy.
   private String channels(boolean saved)throws Exception{java.io.File f=new java.io.File(getFilesDir(),"channels.json");if(saved)return f.exists()?new String(read(f),"UTF-8"):"";
     String h=p.getString("host",null);if(h==null)throw new Exception("offline");Jtv.Reply r=Jtv.get(h,"/channels");if(r.code!=200)throw new Exception("jtvno");
@@ -96,5 +99,5 @@ public class Main extends Activity {
     @JavascriptInterface public void setLang(String l){p.edit().putString("lang",l).apply();}
     @JavascriptInterface public void mic(final String ask){ui.post(()->{try{startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,lang().equals("en")?"en-IN":"hi-IN").putExtra(RecognizerIntent.EXTRA_PROMPT,ask),7);}catch(ActivityNotFoundException e){js("noVoice()");}});}
   }
-  protected void onActivityResult(int q,int r,Intent d){if(q!=7)return;ArrayList<String> x=d==null?null:d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);js("heard("+(r==RESULT_OK&&x!=null&&!x.isEmpty()?JSONObject.quote(x.get(0)):"null")+")");}
+  protected void onActivityResult(int q,int r,Intent d){if(q!=7)return;ArrayList<String> x=d==null?null:d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);js("heard("+(r==RESULT_OK&&x!=null&&!x.isEmpty()?new JSONArray(x.subList(0,Math.min(5,x.size()))).toString():"null")+")");}
 }
