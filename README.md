@@ -11,7 +11,8 @@ The whole app is about 90 KB. No ads, no account, no tracking: it talks to your 
 ## What it does
 
 - **Dial:** swipe to move, tap for OK
-- **App buttons:** YouTube, JioTV+, Kodi, Play Store, Hotstar, plus a list of every app on your TV
+- **Channel button:** a list of live channels with logos, by topic and with search. One tap opens the channel on the TV. It needs [JioTV Go](https://github.com/JioTV-Go/jiotv_go_app) on the TV, logged in with your own Jio number, and USB debugging. Only channels that do not need a paid plan are listed. JioTV Go is a separate, unofficial app
+- **App buttons:** JioTV Go, YouTube, Hotstar, Kodi, Play Store, plus a list of every app on your TV
 - **Voice:** speak in Hindi or English to search YouTube on the TV
 - **Live keyboard:** letters and backspace go to the TV as you type, and the phone keyboard opens when the TV asks for text
 - **Shortcuts:** HDMI, Menu, Recent, Info, Subtitles, number pad, channel up/down
@@ -19,7 +20,7 @@ The whole app is about 90 KB. No ads, no account, no tracking: it talks to your 
 - **Speed up:** closes background apps and shows how much memory was freed
 - **Ad free:** one tap switches the TV to [AdGuard's public DNS](https://adguard-dns.io) and back. It reduces ads in many apps, but not on YouTube, and usually not in live sport. While it is on, the names of the sites the TV opens are looked up through AdGuard. Needs Android 9 or newer and USB debugging
 - **Updates inside the app:** it looks for a new version when you open it, at most once in 6 hours, and installs it after you agree
-- The phone's volume keys control the TV, and a long press on the app icon opens YouTube, JioTV+, Kodi or voice search
+- The phone's volume keys control the TV, and a long press on the app icon opens YouTube, the channel list, Kodi or voice search
 
 **Three languages:** English, हिंदी and Hinglish (Hindi in Roman letters). The app asks the first time you open it, and you can switch later under Shortcuts > Language. The typing panel stays in English. To add or fix a translation, edit [`web/words.json`](web/words.json).
 
@@ -44,7 +45,7 @@ Tried it on another TV? Please [open an issue](https://github.com/HimanshuBijalw
 
 That is enough for the dial, volume, voice search and keyboard. App buttons and Settings are also tried this way when USB debugging is off. This is new and depends on the TV: some TVs disconnect the remote for a moment when an app opens.
 
-**For Ad free, the sleep timer, Speed up, restart, the list of all apps, and more reliable app buttons**, turn on USB debugging too:
+**For the channel list, Ad free, the sleep timer, Speed up, restart, the list of all apps, and more reliable app buttons**, turn on USB debugging too:
 
 1. On the TV, open Settings > Device Preferences > About and press OK on **Build** 7 times.
 2. Go back, open **Developer options** and turn on **USB debugging**.
@@ -102,4 +103,4 @@ Made by **[Himanshu Bijalwan](https://github.com/HimanshuBijalwan)**. Code under
 - Icons: [Phosphor](https://phosphoricons.com) (MIT) and [Simple Icons](https://simpleicons.org) (CC0)
 - Font: [Barlow](https://github.com/jpt/barlow) (SIL Open Font License 1.1)
 
-YouTube, Google Play, JioTV+, Hotstar, Kodi and the TV brands belong to their owners. This project is not connected to or endorsed by any of them.
+YouTube, Google Play, Jio, JioTV, Hotstar, Kodi and the TV brands belong to their owners. This project is not connected to or endorsed by any of them.
