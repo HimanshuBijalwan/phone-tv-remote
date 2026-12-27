@@ -120,5 +120,12 @@
 "Ye channel aapke Jio plan me nahi hai.": ["Your Jio plan does not include this channel.", "यह चैनल आपके Jio प्लान में नहीं है।"],
 "Channel nahi khula. TV par JioTV kholkar login dekho.": ["The channel did not open. Open JioTV on the TV and check the login.", "चैनल नहीं खुला। टीवी पर JioTV खोलकर लॉगिन देखो।"],
 "JioTV shuru nahi hua. TV par use kholkar dobara dabao.": ["JioTV did not start. Open it on the TV and try again.", "JioTV शुरू नहीं हुआ। टीवी पर उसे खोलकर दोबारा दबाओ।"],
-"TV me video player nahi mila.": ["No video player was found on the TV.", "टीवी में वीडियो प्लेयर नहीं मिला।"]
+"TV me video player nahi mila.": ["No video player was found on the TV.", "टीवी में वीडियो प्लेयर नहीं मिला।"],
+"Khel": ["Sports","खेल"],
+"Gyan": ["Discovery","ज्ञान"],
+"Favourite": ["Favourites", "पसंद"],
+"HD channel": ["HD channels", "HD चैनल"],
+"Wapas": ["Back", "वापस"],
+"Jo channel do baar dekhoge wo yahan apne aap aa jayega.": ["Watch a channel twice and it appears here by itself.", "जो चैनल दो बार देखोगे वह यहाँ अपने आप आ जाएगा।"],
+"Isme abhi koi channel nahi hai.": ["No channels here right now.", "इसमें अभी कोई चैनल नहीं है।"]
 }

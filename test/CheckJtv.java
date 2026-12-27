@@ -9,7 +9,7 @@ public final class CheckJtv {
     eq("reply from the TV","200 हाँ",ask("HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\nहाँ"));
     eq("redirect is a reply","302 ",ask("HTTP/1.1 302 Found\r\nLocation: /render\r\nContent-Length: 0\r\n\r\n"));
     for(String bad:new String[]{"HTTP/1.1 200 OK\r\nContent-Length: 90\r\n\r\nhalf","nonsense"})try{ask(bad);throw new AssertionError("accepted: "+bad);}catch(IOException e){System.out.println("ok  broken reply rejected");}
-    eq("channel name cannot add a command",true,Jtv.play("173","A'; reboot; $(x)`y`\"").contains("TITLE 'A reboot xy'"));
+    eq("channel name cannot add a command",true,Jtv.play("173","A'; reboot; $(x)`y`\"").contains("--es id 173 --es name 'A reboot xy' 2>&1"));
     try{Jtv.play("1;reboot","x");throw new AssertionError("bad id accepted");}catch(IllegalStateException e){System.out.println("ok  bad channel id rejected");}
   }
 }

@@ -9,7 +9,7 @@ public class Main extends Activity {
   static{String[] n={"POWER","HOME","BACK","DPAD_UP","DPAD_DOWN","DPAD_LEFT","DPAD_RIGHT","DPAD_CENTER","VOLUME_UP","VOLUME_DOWN","VOLUME_MUTE","MEDIA_PLAY_PAUSE","MEDIA_REWIND","MEDIA_FAST_FORWARD","DEL","ENTER","TV_INPUT","CHANNEL_UP","CHANNEL_DOWN","MENU","INFO","APP_SWITCH","CAPTIONS"};
     int[] c={26,3,4,19,20,21,22,23,24,25,164,85,89,90,67,66,178,166,167,82,165,187,175};for(int i=0;i<n.length;i++)K.put(n[i],c[i]);for(int i=0;i<10;i++)K.put(""+i,7+i);}
   protected void onCreate(Bundle b){super.onCreate(b);p=getSharedPreferences("tv",0);w=new WebView(this);w.setBackgroundColor(0xff25241f);w.setOverScrollMode(View.OVER_SCROLL_NEVER);
-    WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);s.setTextZoom(100);
+    WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);s.setTextZoom(100);
     w.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}public void onPageFinished(WebView v,String u){loaded=true;push();go();}});
     w.addJavascriptInterface(new Js(),"Native");w.loadUrl("file:///android_asset/index.html");setContentView(w);nsd=(NsdManager)getSystemService(NSD_SERVICE);Update.failed=r->js("updateFailed("+JSONObject.quote(r)+")");take(getIntent());}
   protected void onNewIntent(Intent i){super.onNewIntent(i);take(i);go();}
@@ -71,11 +71,11 @@ public class Main extends Activity {
     case "pair":{String h=b.getString("v");if(!h.matches("\\d{1,3}(\\.\\d{1,3}){3}"))throw new Exception("ip");if(pairing!=null)pairing.close();pairing=new Pairing(me(),h);p.edit().putString("phost",h).putString("pname",b.optString("name")).apply();return "";}
     case "code":{if(pairing==null)throw new Exception("offline");String pin=pairing.finish(b.getString("v"));pairing=null;p.edit().putString("pin",pin).putString("host",p.getString("phost","")).putString("name",p.getString("pname","")).apply();return "";}
     default:throw new Exception("unknown");}}
-  // The free channels as [id,name,category,logo,language]. The last good list is kept, so it opens at once even while the TV is busy.
+  // Channels as [id,name,category,logo,language]. Paid ones are listed only when Jio opens one of them for this login. The last good list is kept, so it opens at once even while the TV is busy.
   private String channels(boolean saved)throws Exception{java.io.File f=new java.io.File(getFilesDir(),"channels.json");if(saved)return f.exists()?new String(read(f),"UTF-8"):"";
     String h=p.getString("host",null);if(h==null)throw new Exception("offline");Jtv.Reply r=Jtv.get(h,"/channels");if(r.code!=200)throw new Exception("jtvno");
-    JSONArray a=new JSONObject(new String(r.body,"UTF-8")).getJSONArray("result"),o=new JSONArray();
-    for(int i=0;i<a.length();i++){JSONObject c=a.getJSONObject(i);String n=c.optString("channel_name").trim(),id=c.optString("channel_id");if(!c.optBoolean("requiresSubscription")&&id.matches("\\d{1,7}")&&!n.toLowerCase(Locale.ROOT).matches("test.*|fast test"))o.put(new JSONArray().put(id).put(n).put(c.optInt("channelCategoryId")).put(c.optString("logoUrl")).put(c.optInt("channelLanguageId")));}
+    JSONArray a=new JSONObject(new String(r.body,"UTF-8")).getJSONArray("result"),o=new JSONArray();boolean paid=false;for(int i=0;i<a.length();i++){JSONObject c=a.getJSONObject(i);if(c.optBoolean("requiresSubscription")&&c.optString("channel_id").matches("\\d{1,7}")){String no=Jtv.check(h,c.getString("channel_id"));paid=no.isEmpty();if(paid||no.equals("plan"))break;}}
+    for(int i=0;i<a.length();i++){JSONObject c=a.getJSONObject(i);String n=c.optString("channel_name").trim(),id=c.optString("channel_id");if((paid||!c.optBoolean("requiresSubscription"))&&id.matches("\\d{1,7}")&&!n.toLowerCase(Locale.ROOT).matches("test.*|fast test"))o.put(new JSONArray().put(id).put(n).put(c.optInt("channelCategoryId")).put(c.optString("logoUrl")).put(c.optInt("channelLanguageId")));}
     if(o.length()==0)throw new Exception("jtvno");save(f,o.toString().getBytes("UTF-8"));return o.toString();}
   private String logo(String n)throws Exception{if(!n.matches("[A-Za-z0-9_][A-Za-z0-9_ .()&+-]*\\.(png|jpg|jpeg|webp)"))throw new Exception("logo");java.io.File d=new java.io.File(getCacheDir(),"logos"),f=new java.io.File(d,n);d.mkdirs();
     if(!f.exists()){String h=p.getString("host",null);if(h==null)throw new Exception("offline");Jtv.Reply r=Jtv.get(h,"/jtvimage/"+n.replace(" ","%20").replace("&","%26"));if(r.code!=200||r.body.length<100)throw new Exception("logo");save(f,r.body);}

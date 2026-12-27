@@ -14,9 +14,10 @@ public final class Jtv {
     String head=h.substring(0,e).toLowerCase(java.util.Locale.ROOT);java.util.regex.Matcher m=java.util.regex.Pattern.compile("content-length: *(\\d+)").matcher(head);int have=r.length-e-4;
     if(head.contains("transfer-encoding")||m.find()&&Long.parseLong(m.group(1))!=have)throw new IOException("cut short");return new Reply(Integer.parseInt(h.substring(9,12)),java.util.Arrays.copyOfRange(r,e+4,r.length));}
   /** "" when the channel opens, "plan" when Jio says the plan does not cover it, else "jtvno". A refusal can be momentary, so it asks twice. */
-  public static String check(String host,String id)throws Exception{for(int i=0;;i++){Reply r=get(host,"/live/"+id+".m3u8");if(r.code/100==3||r.code==200)return "";
+  public static String check(String host,String id)throws Exception{for(int i=0;;i++){Reply r=get(host,"/live/mpd/"+id);if(r.code>=400&&!new String(r.body,"UTF-8").contains("No eligible plan"))r=get(host,"/live/"+id+".m3u8");if(r.code/100==3||r.code==200)return "";
       if(new String(r.body,"UTF-8").contains("No eligible plan"))return "plan";if(i==1)return "jtvno";Thread.sleep(800);}}
-  /** Opens the stream in whichever video player the TV has. */
+  /** Opens the channel in our own HD player when it is on the TV, else the light stream in whichever video player the TV has. */
   public static String play(String id,String name){if(!id.matches("\\d{1,7}"))throw new IllegalStateException("channel");
-    return "am start -f 0x10008000 -a android.intent.action.VIEW -d http://127.0.0.1:"+PORT+"/live/"+id+".m3u8 -t application/vnd.apple.mpegurl --es android.intent.extra.TITLE '"+name.replaceAll("[^A-Za-z0-9 .+&-]","")+"' 2>&1; true";}
+    name="'"+name.replaceAll("[^A-Za-z0-9 .+&-]","")+"'";return "if pm path in.tvremote.player >/dev/null 2>&1; then am start -n in.tvremote.player/.Play --es id "+id+" --es name "+name+
+      " 2>&1; else am start -f 0x10008000 -a android.intent.action.VIEW -d http://127.0.0.1:"+PORT+"/live/"+id+".m3u8 -t application/vnd.apple.mpegurl --es android.intent.extra.TITLE "+name+" 2>&1; fi; true";}
 }

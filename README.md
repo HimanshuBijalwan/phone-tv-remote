@@ -11,7 +11,8 @@ The whole app is about 90 KB. No ads, no account, no tracking: it talks to your 
 ## What it does
 
 - **Dial:** swipe to move, tap for OK
-- **Channel button:** a list of live channels with logos, by topic and with search. One tap opens the channel on the TV. It needs [JioTV Go](https://github.com/JioTV-Go/jiotv_go_app) on the TV, logged in with your own Jio number, and USB debugging. Only channels that do not need a paid plan are listed. JioTV Go is a separate, unofficial app
+- **Channel button:** a list of live channels with logos, by topic and with search. One tap opens the channel on the TV. It needs [JioTV Go](https://github.com/JioTV-Go/jiotv_go_app) on the TV, logged in with your own Jio number, and USB debugging. Paid channels appear once your Jio plan opens them. Tabs at the bottom sort them, the HD tab holds only channels measured at 720 lines or more, and what you open twice moves to Favourites. JioTV Go is a separate, unofficial app
+- **HD player (optional):** `TV-Player.apk` from the release goes on the TV: `adb install TV-Player.apk`. The Channel button then plays the HD stream through the TV's own Widevine. Without it the TV's built-in player shows the lighter stream.
 - **App buttons:** JioTV Go, YouTube, Hotstar, Kodi, Play Store, plus a list of every app on your TV
 - **Voice:** speak in Hindi or English to search YouTube on the TV
 - **Live keyboard:** letters and backspace go to the TV as you type, and the phone keyboard opens when the TV asks for text
@@ -91,6 +92,7 @@ You need a JDK (11 or newer), Python 3 and the Android SDK (`build-tools` and on
 export ANDROID_HOME=/path/to/android/sdk
 ./test.sh     # checks the protocol code, no TV needed
 ./build.sh    # writes out/TV-Remote.apk
+./tv-player/build.sh    # writes out/TV-Player.apk, the HD player for the TV
 ```
 
 An APK you build is signed with your own key, so uninstall the released one before installing it.
