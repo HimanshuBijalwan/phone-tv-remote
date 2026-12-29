@@ -62,6 +62,7 @@ public class Main extends Activity {
     case "apps":{JSONArray o=new JSONArray();for(String l:new TreeSet<>(Arrays.asList(sh("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep /").split("\\s+"))))if(l.contains("/"))o.put(l.substring(0,l.indexOf('/')));return o.toString();}
     case "fast":return sh("a=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); am kill-all; sleep 3; b=$(grep MemAvailable /proc/meminfo | tr -dc 0-9); echo $((a/1024)) $((b/1024))");
     case "adfree":{String v=b.getString("v");return AdFree.last(sh(v.equals("on")?AdFree.ON:v.equals("off")?AdFree.OFF:AdFree.GET));}
+    case "detox":{String v=b.getString("v");return sh(v.equals("get")?Detox.GET:v.equals("undo")?Detox.OFF:Detox.on(v));}
     case "sleep":{int m=b.getInt("v");if(m<0||m>300)throw new Exception("min");sh("pkill -9 -f 'tvremote_slee[p]'; true");
       return m==0?"":sh("setsid sh -c 'sleep "+m*60+"; input keyevent 223; : tvremote_sleep' >/dev/null 2>&1 </dev/null & sleep 1");}
     case "restart":return sh("setsid sh -c 'sleep 2; reboot' >/dev/null 2>&1 </dev/null & sleep 1");

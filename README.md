@@ -21,6 +21,7 @@ The whole app is about 90 KB. No ads, no account, no tracking: it talks to your 
 - **Sleep timer:** 30 minutes, 1 hour or 2 hours
 - **Speed up:** closes background apps and shows how much memory was freed
 - **Ad free:** one tap switches the TV to [AdGuard's public DNS](https://adguard-dns.io) and back. It reduces ads in many apps, but not on YouTube, and usually not in live sport. While it is on, the names of the sites the TV opens are looked up through AdGuard. Needs Android 9 or newer and USB debugging
+- **Detox:** shows which promo, store demo and logging apps are still on, then turns them off after you agree. Nothing is uninstalled, and the same button turns everything back on. It does not remove ads inside YouTube or Hotstar. If [TV Detox](https://github.com/Ansub/tv-detox)'s plain home screen is installed on the TV (`adb install tvhome.apk`), Detox also switches to it, except on Google TV. Turning off system apps has some risk: a few TVs got stuck at the logo, so keep a computer with `adb` at hand the first time. New in 2.2 and not tried on a real TV yet. The app list comes from that project (MIT)
 - **Updates inside the app:** it looks for a new version when you open it, at most once in 6 hours, and installs it after you agree
 - The phone's volume keys control the TV, and a long press on the app icon opens YouTube, the channel list, Kodi or voice search
 
@@ -47,7 +48,7 @@ Tried it on another TV? Please [open an issue](https://github.com/HimanshuBijalw
 
 That is enough for the dial, volume, voice search and keyboard. App buttons and Settings are also tried this way when USB debugging is off. This is new and depends on the TV: some TVs disconnect the remote for a moment when an app opens.
 
-**For the channel list, Ad free, the sleep timer, Speed up, restart, the list of all apps, and more reliable app buttons**, turn on USB debugging too:
+**For the channel list, Ad free, Detox, the sleep timer, Speed up, restart, the list of all apps, and more reliable app buttons**, turn on USB debugging too:
 
 1. On the TV, open Settings > Device Preferences > About and press OK on **Build** 7 times.
 2. Go back, open **Developer options** and turn on **USB debugging**.
